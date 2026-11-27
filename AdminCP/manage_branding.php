@@ -129,7 +129,7 @@ $v = function ($path) { return htmlspecialchars('../' . $path) . '?v=' . assetVe
         .tab-mock span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .tab-bar { background: #e9ecf3; padding: 8px 10px 0; border-radius: 10px 10px 0 0; margin-bottom: 18px; }
         .brand-upload { border-top: 1px solid #E8EEF6; padding-top: 18px; }
-        .brand-upload .ad-field { margin-bottom: 14px; }
+        .brand-upload .acp-field { margin-bottom: 14px; }
         .brand-actions { display: flex; gap: 10px; flex-wrap: wrap; }
         .brand-actions form { margin: 0; }
         @media (max-width: 1100px) { .brand-grid { grid-template-columns: 1fr; } }
@@ -141,34 +141,34 @@ $v = function ($path) { return htmlspecialchars('../' . $path) . '?v=' . assetVe
 <?php $active_page = 'manage_branding.php'; include 'includes/sidebar.php'; ?>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="main-content">
-<div class="ad-wrap">
+<div class="acp-wrap">
 
-    <div class="ad-head">
-        <div class="ad-head-left">
+    <div class="acp-head">
+        <div class="acp-head-left">
             <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
             <div>
                 <h1>Logo &amp; Favicon</h1>
                 <p>The college logo and the small icon shown in browser tabs, bookmarks and on phone home screens.</p>
             </div>
         </div>
-        <a href="../" target="_blank" rel="noopener" class="ad-btn ghost"><i class="fas fa-arrow-up-right-from-square"></i> View website</a>
+        <a href="../" target="_blank" rel="noopener" class="acp-btn ghost"><i class="fas fa-arrow-up-right-from-square"></i> View website</a>
     </div>
 
     <?php if ($message): ?>
-        <div class="ad-alert ok" role="status"><i class="fas fa-circle-check"></i> <?php echo htmlspecialchars($message); ?></div>
+        <div class="acp-alert ok" role="status"><i class="fas fa-circle-check"></i> <?php echo htmlspecialchars($message); ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-        <div class="ad-alert bad" role="alert"><i class="fas fa-circle-exclamation"></i> <?php echo htmlspecialchars($error); ?></div>
+        <div class="acp-alert bad" role="alert"><i class="fas fa-circle-exclamation"></i> <?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
 
     <div class="brand-grid">
         <!-- Logo -->
-        <div class="ad-panel">
-            <div class="ad-panel-head">
+        <div class="acp-panel">
+            <div class="acp-panel-head">
                 <h2><i class="fas fa-image"></i> College logo</h2>
                 <span class="brand-badge"><?php echo $logo_is_default ? 'Default logo' : 'Uploaded logo'; ?></span>
             </div>
-            <div class="ad-panel-body">
+            <div class="acp-panel-body">
                 <div class="brand-preview">
                     <figure>
                         <img src="<?php echo $v($logo); ?>" alt="Current logo on a white background">
@@ -183,32 +183,32 @@ $v = function ($path) { return htmlspecialchars('../' . $path) . '?v=' . assetVe
 
                 <form method="POST" enctype="multipart/form-data" class="brand-upload">
                     <input type="hidden" name="action" value="upload_logo">
-                    <div class="ad-field">
+                    <div class="acp-field">
                         <label for="logo">Upload a new logo</label>
                         <input type="file" id="logo" name="logo" accept="image/png,image/jpeg,image/webp" required>
                         <?php echo uploadSizeHint('800 × 800 px or larger', 'any shape, transparent PNG best', 8); ?>
                         <small>PNG with a transparent background works best (JPG and WebP also work), up to 8 MB. Any shape is fine: round, square or wide.<?php echo $favicon_uploaded ? '' : ' The favicon is made from it automatically.'; ?></small>
                     </div>
                     <div class="brand-actions">
-                        <button type="submit" class="ad-btn primary"><i class="fas fa-upload"></i> Upload logo</button>
+                        <button type="submit" class="acp-btn primary"><i class="fas fa-upload"></i> Upload logo</button>
                     </div>
                 </form>
                 <?php if (!$logo_is_default): ?>
                 <form method="POST" style="margin-top: 10px;" onsubmit="return confirm('Put the default logo back?');">
                     <input type="hidden" name="action" value="reset_logo">
-                    <button type="submit" class="ad-btn ghost"><i class="fas fa-rotate-left"></i> Restore default logo</button>
+                    <button type="submit" class="acp-btn ghost"><i class="fas fa-rotate-left"></i> Restore default logo</button>
                 </form>
                 <?php endif; ?>
             </div>
         </div>
 
         <!-- Favicon -->
-        <div class="ad-panel">
-            <div class="ad-panel-head">
+        <div class="acp-panel">
+            <div class="acp-panel-head">
                 <h2><i class="fas fa-star"></i> Favicon (browser tab icon)</h2>
                 <span class="brand-badge"><?php echo $favicon_uploaded ? 'Uploaded separately' : 'Made from the logo'; ?></span>
             </div>
-            <div class="ad-panel-body">
+            <div class="acp-panel-body">
                 <div class="tab-bar">
                     <div class="tab-mock"><img src="<?php echo $v($icons['png32']); ?>" width="16" height="16" alt=""><span><?php echo htmlspecialchars(getSiteFullName()); ?></span></div>
                 </div>
@@ -220,20 +220,20 @@ $v = function ($path) { return htmlspecialchars('../' . $path) . '?v=' . assetVe
 
                 <form method="POST" enctype="multipart/form-data" class="brand-upload">
                     <input type="hidden" name="action" value="upload_favicon">
-                    <div class="ad-field">
+                    <div class="acp-field">
                         <label for="favicon">Upload a favicon</label>
                         <input type="file" id="favicon" name="favicon" accept="image/png,image/jpeg,image/webp" required>
                         <?php echo uploadSizeHint('512 × 512 px', 'square', 8); ?>
                         <small>A square PNG of at least 192 x 192 px looks best. A simple symbol reads better than the full logo at this tiny size. All the icon sizes above are made from it.</small>
                     </div>
                     <div class="brand-actions">
-                        <button type="submit" class="ad-btn primary"><i class="fas fa-upload"></i> Upload favicon</button>
+                        <button type="submit" class="acp-btn primary"><i class="fas fa-upload"></i> Upload favicon</button>
                     </div>
                 </form>
                 <?php if ($favicon_uploaded): ?>
                 <form method="POST" style="margin-top: 10px;">
                     <input type="hidden" name="action" value="favicon_from_logo">
-                    <button type="submit" class="ad-btn ghost"><i class="fas fa-wand-magic-sparkles"></i> Make the favicon from the logo instead</button>
+                    <button type="submit" class="acp-btn ghost"><i class="fas fa-wand-magic-sparkles"></i> Make the favicon from the logo instead</button>
                 </form>
                 <?php endif; ?>
             </div>
@@ -250,7 +250,7 @@ $v = function ($path) { return htmlspecialchars('../' . $path) . '?v=' . assetVe
     document.getElementById(id).addEventListener('change', function () {
         if (this.files && this.files[0]) {
             const url = URL.createObjectURL(this.files[0]);
-            this.closest('.ad-panel').querySelectorAll(selector).forEach(img => { img.src = url; });
+            this.closest('.acp-panel').querySelectorAll(selector).forEach(img => { img.src = url; });
         }
     });
 });

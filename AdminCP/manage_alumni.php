@@ -144,10 +144,10 @@ $show_form = $edit || $error !== '' || isset($_GET['add']);
 <?php $active_page = 'manage_alumni.php'; include 'includes/sidebar.php'; ?>
 <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <div class="main-content">
-<div class="ad-wrap">
+<div class="acp-wrap">
 
-    <div class="ad-head">
-        <div class="ad-head-left">
+    <div class="acp-head">
+        <div class="acp-head-left">
             <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
             <div>
                 <h1>Manage Alumni</h1>
@@ -155,44 +155,44 @@ $show_form = $edit || $error !== '' || isset($_GET['add']);
             </div>
         </div>
         <div class="admin-head-actions">
-            <?php if (!$edit): ?><a href="?add=1#formCard" class="ad-btn primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Alumni</a><?php endif; ?>
-            <a href="../alumni.php" target="_blank" rel="noopener" class="ad-btn ghost"><i class="fas fa-arrow-up-right-from-square"></i> View page</a>
+            <?php if (!$edit): ?><a href="?add=1#formCard" class="acp-btn primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Alumni</a><?php endif; ?>
+            <a href="../alumni.php" target="_blank" rel="noopener" class="acp-btn ghost"><i class="fas fa-arrow-up-right-from-square"></i> View page</a>
         </div>
     </div>
 
     <?php if ($message): ?>
-        <div class="ad-alert ok"><i class="fas fa-circle-check"></i> <?php echo htmlspecialchars($message); ?></div>
+        <div class="acp-alert ok"><i class="fas fa-circle-check"></i> <?php echo htmlspecialchars($message); ?></div>
     <?php endif; ?>
     <?php if ($error): ?>
-        <div class="ad-alert bad"><i class="fas fa-circle-exclamation"></i> <?php echo htmlspecialchars($error); ?></div>
+        <div class="acp-alert bad"><i class="fas fa-circle-exclamation"></i> <?php echo htmlspecialchars($error); ?></div>
     <?php endif; ?>
 
-    <div class="ad-stats">
-        <a href="manage_alumni.php" class="ad-stat <?php echo $filter === 'all' ? 'is-active' : ''; ?>"><i class="fas fa-user-graduate"></i><div><b><?php echo $counts['all']; ?></b><span>All alumni</span></div></a>
-        <a href="?status=approved" class="ad-stat good <?php echo $filter === 'approved' ? 'is-active' : ''; ?>"><i class="fas fa-circle-check"></i><div><b><?php echo $counts['approved']; ?></b><span>Approved (shown)</span></div></a>
-        <a href="?status=pending" class="ad-stat warn <?php echo $filter === 'pending' ? 'is-active' : ''; ?>"><i class="fas fa-hourglass-half"></i><div><b><?php echo $counts['pending']; ?></b><span>Pending review</span></div></a>
-        <a href="?status=rejected" class="ad-stat bad <?php echo $filter === 'rejected' ? 'is-active' : ''; ?>"><i class="fas fa-ban"></i><div><b><?php echo $counts['rejected']; ?></b><span>Rejected</span></div></a>
+    <div class="acp-stats">
+        <a href="manage_alumni.php" class="acp-stat <?php echo $filter === 'all' ? 'is-active' : ''; ?>"><i class="fas fa-user-graduate"></i><div><b><?php echo $counts['all']; ?></b><span>All alumni</span></div></a>
+        <a href="?status=approved" class="acp-stat good <?php echo $filter === 'approved' ? 'is-active' : ''; ?>"><i class="fas fa-circle-check"></i><div><b><?php echo $counts['approved']; ?></b><span>Approved (shown)</span></div></a>
+        <a href="?status=pending" class="acp-stat warn <?php echo $filter === 'pending' ? 'is-active' : ''; ?>"><i class="fas fa-hourglass-half"></i><div><b><?php echo $counts['pending']; ?></b><span>Pending review</span></div></a>
+        <a href="?status=rejected" class="acp-stat bad <?php echo $filter === 'rejected' ? 'is-active' : ''; ?>"><i class="fas fa-ban"></i><div><b><?php echo $counts['rejected']; ?></b><span>Rejected</span></div></a>
     </div>
 
     <!-- Add / Edit -->
-    <div class="ad-panel" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
-        <div class="ad-panel-head">
+    <div class="acp-panel" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
+        <div class="acp-panel-head">
             <h2><i class="fas <?php echo $edit ? 'fa-pen-to-square' : 'fa-user-plus'; ?>"></i> <?php echo $edit ? 'Edit: ' . $field('student_name') : 'Add new alumni'; ?></h2>
-            <?php if ($edit): ?><a href="manage_alumni.php" class="ad-btn ghost"><i class="fas fa-xmark"></i> Cancel</a><?php endif; ?>
+            <?php if ($edit): ?><a href="manage_alumni.php" class="acp-btn ghost"><i class="fas fa-xmark"></i> Cancel</a><?php endif; ?>
         </div>
-        <div class="ad-panel-body">
+        <div class="acp-panel-body">
             <form method="POST" enctype="multipart/form-data">
                 <?php if ($edit): ?><input type="hidden" name="alumni_id" value="<?php echo $editing_id; ?>"><?php endif; ?>
 
-                <div class="ad-form-section">Photo</div>
-                <div class="ad-photo">
+                <div class="acp-form-section">Photo</div>
+                <div class="acp-photo">
                     <img src="../<?php echo htmlspecialchars($form_photo); ?>" alt="Current photo" id="photoPreview">
-                    <div class="ad-photo-body ad-field">
+                    <div class="acp-photo-body acp-field">
                         <label for="photo">This person's own photo (JPG, PNG or WebP)</label>
                         <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp">
                         <?php echo uploadSizeHint('600 × 600 px', 'square, face in the middle', 8); ?>
                         <?php if ($edit && !empty($edit['photo'])): ?>
-                            <label class="ad-check"><input type="checkbox" name="remove_photo" value="1"> Remove this photo (show the default picture)</label>
+                            <label class="acp-check"><input type="checkbox" name="remove_photo" value="1"> Remove this photo (show the default picture)</label>
                         <?php else: ?>
                             <small>Without a photo, the default picture is shown. Change it in Page Content &rarr; Alumni page.</small>
                         <?php endif; ?>
@@ -200,26 +200,26 @@ $show_form = $edit || $error !== '' || isset($_GET['add']);
                     </div>
                 </div>
 
-                <div class="ad-form-section">Personal details</div>
-                <div class="ad-grid c2">
-                    <div class="ad-field"><label>Student name *</label><input type="text" name="student_name" required value="<?php echo $field('student_name'); ?>"></div>
-                    <div class="ad-field"><label>Father name *</label><input type="text" name="father_name" required value="<?php echo $field('father_name'); ?>"></div>
-                    <div class="ad-field"><label>Class / course *</label><input type="text" name="course" required value="<?php echo $field('course'); ?>" placeholder="e.g. F.Sc Pre-Medical"></div>
-                    <div class="ad-field"><label>Passing year *</label><input type="number" name="passing_year" required min="1990" max="2035" value="<?php echo $field('passing_year'); ?>"></div>
+                <div class="acp-form-section">Personal details</div>
+                <div class="acp-grid c2">
+                    <div class="acp-field"><label>Student name *</label><input type="text" name="student_name" required value="<?php echo $field('student_name'); ?>"></div>
+                    <div class="acp-field"><label>Father name *</label><input type="text" name="father_name" required value="<?php echo $field('father_name'); ?>"></div>
+                    <div class="acp-field"><label>Class / course *</label><input type="text" name="course" required value="<?php echo $field('course'); ?>" placeholder="e.g. F.Sc Pre-Medical"></div>
+                    <div class="acp-field"><label>Passing year *</label><input type="number" name="passing_year" required min="1990" max="2035" value="<?php echo $field('passing_year'); ?>"></div>
                 </div>
 
-                <div class="ad-form-section">Career</div>
-                <div class="ad-grid c3">
-                    <div class="ad-field"><label>Current job</label><input type="text" name="current_job" value="<?php echo $field('current_job'); ?>"></div>
-                    <div class="ad-field"><label>Department</label><input type="text" name="job_department" value="<?php echo $field('job_department'); ?>"></div>
-                    <div class="ad-field"><label>City</label><input type="text" name="job_city" value="<?php echo $field('job_city'); ?>"></div>
+                <div class="acp-form-section">Career</div>
+                <div class="acp-grid c3">
+                    <div class="acp-field"><label>Current job</label><input type="text" name="current_job" value="<?php echo $field('current_job'); ?>"></div>
+                    <div class="acp-field"><label>Department</label><input type="text" name="job_department" value="<?php echo $field('job_department'); ?>"></div>
+                    <div class="acp-field"><label>City</label><input type="text" name="job_city" value="<?php echo $field('job_city'); ?>"></div>
                 </div>
 
-                <div class="ad-form-section">Contact &amp; visibility</div>
-                <div class="ad-grid c3">
-                    <div class="ad-field"><label>Mobile number *</label><input type="text" name="mobile_number" required value="<?php echo $field('mobile_number'); ?>"></div>
-                    <div class="ad-field"><label>WhatsApp number</label><input type="text" name="whatsapp_number" value="<?php echo $field('whatsapp_number'); ?>"></div>
-                    <div class="ad-field"><label>Status *</label>
+                <div class="acp-form-section">Contact &amp; visibility</div>
+                <div class="acp-grid c3">
+                    <div class="acp-field"><label>Mobile number *</label><input type="text" name="mobile_number" required value="<?php echo $field('mobile_number'); ?>"></div>
+                    <div class="acp-field"><label>WhatsApp number</label><input type="text" name="whatsapp_number" value="<?php echo $field('whatsapp_number'); ?>"></div>
+                    <div class="acp-field"><label>Status *</label>
                         <select name="status" required>
                             <?php foreach (['approved' => 'Approved (visible on site)', 'pending' => 'Pending', 'rejected' => 'Rejected'] as $val => $label): ?>
                                 <option value="<?php echo $val; ?>" <?php echo ($edit ? $edit['status'] === $val : $val === 'approved') ? 'selected' : ''; ?>><?php echo $label; ?></option>
@@ -228,18 +228,18 @@ $show_form = $edit || $error !== '' || isset($_GET['add']);
                     </div>
                 </div>
 
-                <div class="ad-form-section">Review</div>
-                <div class="ad-grid">
-                    <div class="ad-field"><label>Review / message *</label><textarea name="review" required rows="3"><?php echo $field('review'); ?></textarea></div>
+                <div class="acp-form-section">Review</div>
+                <div class="acp-grid">
+                    <div class="acp-field"><label>Review / message *</label><textarea name="review" required rows="3"><?php echo $field('review'); ?></textarea></div>
                 </div>
 
-                <div class="ad-form-actions">
+                <div class="acp-form-actions">
                     <?php if ($edit): ?>
-                        <button type="submit" name="update_alumni" class="ad-btn primary"><i class="fas fa-floppy-disk"></i> Save changes</button>
-                        <a href="manage_alumni.php" class="ad-btn ghost">Cancel</a>
+                        <button type="submit" name="update_alumni" class="acp-btn primary"><i class="fas fa-floppy-disk"></i> Save changes</button>
+                        <a href="manage_alumni.php" class="acp-btn ghost">Cancel</a>
                     <?php else: ?>
-                        <button type="submit" name="add_alumni" class="ad-btn primary"><i class="fas fa-plus"></i> Add alumni</button>
-                        <a href="manage_alumni.php" class="ad-btn ghost" data-closes>Cancel</a>
+                        <button type="submit" name="add_alumni" class="acp-btn primary"><i class="fas fa-plus"></i> Add alumni</button>
+                        <a href="manage_alumni.php" class="acp-btn ghost" data-closes>Cancel</a>
                     <?php endif; ?>
                 </div>
             </form>
@@ -247,17 +247,17 @@ $show_form = $edit || $error !== '' || isset($_GET['add']);
     </div>
 
     <!-- List -->
-    <div class="ad-panel">
-        <div class="ad-panel-head">
+    <div class="acp-panel">
+        <div class="acp-panel-head">
             <h2><i class="fas fa-list"></i> Alumni list</h2>
-            <div class="ad-tabs">
+            <div class="acp-tabs">
                 <?php foreach (['all' => 'All', 'approved' => 'Approved', 'pending' => 'Pending', 'rejected' => 'Rejected'] as $key => $label): ?>
                     <a href="<?php echo $key === 'all' ? 'manage_alumni.php' : '?status=' . $key; ?>" class="<?php echo $filter === $key ? 'is-active' : ''; ?>"><?php echo $label; ?> (<?php echo $counts[$key]; ?>)</a>
                 <?php endforeach; ?>
             </div>
         </div>
-        <div class="ad-table-wrap">
-            <table class="ad-table">
+        <div class="acp-table-wrap">
+            <table class="acp-table">
                 <thead>
                     <tr><th>Alumnus</th><th>Class</th><th>Career</th><th>Contact</th><th>Status</th><th style="text-align:right;">Actions</th></tr>
                 </thead>
@@ -270,30 +270,30 @@ $show_form = $edit || $error !== '' || isset($_GET['add']);
                 ?>
                     <tr class="<?php echo $aid === $editing_id ? 'is-editing' : ''; ?>">
                         <td>
-                            <div class="ad-person">
+                            <div class="acp-person">
                                 <a href="?edit=<?php echo $aid; ?>#formCard" title="Change photo"><img src="../<?php echo htmlspecialchars($row_photo); ?>" alt=""></a>
                                 <div>
                                     <strong><?php echo htmlspecialchars($alum['student_name']); ?></strong>
                                     <span class="muted">S/O <?php echo htmlspecialchars($alum['father_name']); ?></span>
-                                    <?php if (!empty($alum['review'])): ?><div class="ad-quote"><?php echo htmlspecialchars($alum['review']); ?></div><?php endif; ?>
+                                    <?php if (!empty($alum['review'])): ?><div class="acp-quote"><?php echo htmlspecialchars($alum['review']); ?></div><?php endif; ?>
                                 </div>
                             </div>
                         </td>
                         <td><?php echo htmlspecialchars($alum['course']); ?><br><span class="muted"><?php echo intval($alum['passing_year']); ?></span></td>
                         <td><?php echo htmlspecialchars($alum['current_job'] ?: '-'); ?><br><span class="muted"><?php echo htmlspecialchars($career_sub); ?></span></td>
                         <td><?php echo htmlspecialchars($alum['mobile_number']); ?><?php if (!empty($alum['whatsapp_number']) && $alum['whatsapp_number'] !== $alum['mobile_number']): ?><br><span class="muted">WhatsApp: <?php echo htmlspecialchars($alum['whatsapp_number']); ?></span><?php endif; ?></td>
-                        <td><span class="ad-pill <?php echo $st; ?>"><?php echo ucfirst($st); ?></span></td>
+                        <td><span class="acp-pill <?php echo $st; ?>"><?php echo ucfirst($st); ?></span></td>
                         <td>
-                            <div class="ad-actions">
-                                <a href="?edit=<?php echo $aid; ?>#formCard" class="ad-icon-btn" title="Edit / change photo"><i class="fas fa-pen"></i> Edit</a>
-                                <?php if ($st !== 'approved'): ?><a href="?action=approve&id=<?php echo $aid; ?>" class="ad-icon-btn ok" title="Approve"><i class="fas fa-check"></i> Approve</a><?php endif; ?>
-                                <?php if ($st !== 'rejected'): ?><a href="?action=reject&id=<?php echo $aid; ?>" class="ad-icon-btn no" title="Reject"><i class="fas fa-ban"></i> Reject</a><?php endif; ?>
-                                <a href="?action=delete&id=<?php echo $aid; ?>" class="ad-icon-btn del" title="Delete" onclick="return confirm('Delete this alumni?')"><i class="fas fa-trash"></i> Delete</a>
+                            <div class="acp-actions">
+                                <a href="?edit=<?php echo $aid; ?>#formCard" class="acp-icon-btn" title="Edit / change photo"><i class="fas fa-pen"></i> Edit</a>
+                                <?php if ($st !== 'approved'): ?><a href="?action=approve&id=<?php echo $aid; ?>" class="acp-icon-btn ok" title="Approve"><i class="fas fa-check"></i> Approve</a><?php endif; ?>
+                                <?php if ($st !== 'rejected'): ?><a href="?action=reject&id=<?php echo $aid; ?>" class="acp-icon-btn no" title="Reject"><i class="fas fa-ban"></i> Reject</a><?php endif; ?>
+                                <a href="?action=delete&id=<?php echo $aid; ?>" class="acp-icon-btn del" title="Delete" onclick="return confirm('Delete this alumni?')"><i class="fas fa-trash"></i> Delete</a>
                             </div>
                         </td>
                     </tr>
                 <?php endwhile; else: ?>
-                    <tr><td colspan="6"><div class="ad-empty"><i class="fas fa-user-graduate"></i>No alumni found here yet.</div></td></tr>
+                    <tr><td colspan="6"><div class="acp-empty"><i class="fas fa-user-graduate"></i>No alumni found here yet.</div></td></tr>
                 <?php endif; ?>
                 </tbody>
             </table>
