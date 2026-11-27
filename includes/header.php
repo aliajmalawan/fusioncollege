@@ -154,7 +154,18 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
         pageHasContent('events') ? ['News & Events', 'events', 'events.php'] : null,
         ['Contact Us', 'contact', 'contact.php'],
     ]));
+    // Top bar numbers: one per campus (Page Content > Site-wide); the Settings number when both are empty
+    $topbar_phones = [];
+    foreach ([1, 2] as $n) {
+        $number = trim(content("header_phone_{$n}"));
+        if ($number !== '') {
+            $topbar_phones[] = [trim(content("header_phone_{$n}_label")) ?: 'Call Us', $number];
+        }
+    }
     $topbar_phone = trim(explode(',', getSitePhone())[0]);
+    if (empty($topbar_phones) && $topbar_phone !== '') {
+        $topbar_phones[] = ['Call Us', $topbar_phone];
+    }
     $social_links = array_filter(getSocialMedia());
     ?>
     <header class="site-header" id="site-header">
@@ -169,11 +180,13 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
                 </a>
 
                 <div class="edu-topbar-info-group">
-                    <?php if ($topbar_phone !== ''): ?>
-                    <a class="edu-topbar-info" href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $topbar_phone)); ?>">
+                    <?php if (!empty($topbar_phones)): ?>
+                    <?php foreach ($topbar_phones as [$phone_label, $phone_number]): ?>
+                    <a class="edu-topbar-info" href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $phone_number)); ?>" aria-label="Call <?php echo htmlspecialchars($phone_label . ': ' . $phone_number); ?>">
                         <span class="edu-topbar-info-icon"><i class="fas fa-phone"></i></span>
-                        <span><small>Call Us</small><strong><?php echo htmlspecialchars($topbar_phone); ?></strong></span>
+                        <span><small><?php echo htmlspecialchars($phone_label); ?></small><strong><?php echo htmlspecialchars($phone_number); ?></strong></span>
                     </a>
+                    <?php endforeach; ?>
                     <?php else: ?>
                     <a class="edu-topbar-info" href="contact">
                         <span class="edu-topbar-info-icon"><i class="fas fa-location-dot"></i></span>
@@ -240,6 +253,16 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
                     <?php endforeach; ?>
 
                     <a class="btn btn-secondary header-apply-btn" href="admission"><?php echo htmlspecialchars(content('apply_button_label')); ?></a>
+                    <?php if (!empty($topbar_phones)): // phone menu only: the top bar numbers are hidden on small screens ?>
+                    <div class="nav-drawer-calls">
+                        <?php foreach ($topbar_phones as [$phone_label, $phone_number]): ?>
+                        <a href="tel:<?php echo htmlspecialchars(preg_replace('/[^+0-9]/', '', $phone_number)); ?>">
+                            <i class="fas fa-phone" aria-hidden="true"></i>
+                            <span><small><?php echo htmlspecialchars($phone_label); ?></small><?php echo htmlspecialchars($phone_number); ?></span>
+                        </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php endif; ?>
                 </div>
             </div>
         </nav>

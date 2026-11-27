@@ -542,8 +542,9 @@ iframe:focus-visible,
     display: none;
 }
 
-/* the in-menu Apply button only appears inside the mobile drawer */
-.site-nav > a.header-apply-btn {
+/* the in-menu Apply button and call links only appear inside the mobile drawer */
+.site-nav > a.header-apply-btn,
+.nav-drawer-calls {
     display: none;
 }
 
@@ -708,6 +709,32 @@ iframe:focus-visible,
         border-bottom: none;
         box-shadow: none;
     }
+
+    .nav-drawer-calls { display: grid; gap: 8px; margin-top: 12px; }
+    .nav-drawer-calls a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 52px;
+        padding: 8px 14px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        color: var(--navy);
+        font-weight: 700;
+        text-decoration: none;
+    }
+    .nav-drawer-calls a i {
+        width: 34px;
+        height: 34px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: var(--navy);
+        color: var(--white);
+        font-size: 14px;
+    }
+    .nav-drawer-calls small { display: block; color: var(--text-muted); font-weight: 500; font-size: 12px; line-height: 1.2; }
 }
 
 @media (max-width: 700px) {
