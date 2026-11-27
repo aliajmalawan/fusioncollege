@@ -170,6 +170,8 @@ foreach (array_keys($types) as $t) {
     $counts[$t] = (int) (mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM student_life_posts WHERE category = '" . mysqli_real_escape_string($conn, $t) . "'"))[0] ?? 0);
 }
 $form_category = $edit_post['category'] ?? $type;
+// The form starts hidden: open when editing, after a failed save, or with ?add=1
+$show_form = $edit_post || $is_error || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -195,7 +197,10 @@ $form_category = $edit_post['category'] ?? $type;
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-person-hiking"></i> Student Life</h1>
             </div>
-            <a href="../<?php echo $type; ?>" target="_blank" class="btn btn-outline-dark"><i class="fas fa-eye"></i> View <?php echo htmlspecialchars($types[$type][0]); ?> page</a>
+            <div class="admin-head-actions">
+                <?php if (!$edit_post): ?><a href="?type=<?php echo $type; ?>&amp;add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add <?php echo htmlspecialchars(rtrim($types[$type][0], 's')); ?></a><?php endif; ?>
+                <a href="../<?php echo $type; ?>" target="_blank" class="btn btn-outline-dark"><i class="fas fa-eye"></i> View <?php echo htmlspecialchars($types[$type][0]); ?> page</a>
+            </div>
         </div>
 
         <p style="color: var(--text-light); margin-bottom: 20px;">Trips, functions and daily events with their photos, shown on the pages under <strong>Student Life</strong> in the website menu. Photos are compressed automatically. Page headings and banners are edited in Page Content.</p>
@@ -211,7 +216,7 @@ $form_category = $edit_post['category'] ?? $type;
         </div>
 
         <!-- Add / edit -->
-        <div class="card" style="margin-bottom: 30px;" id="post-form">
+        <div class="card" style="margin-bottom: 30px;" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;"><?php echo $edit_post ? 'Edit: ' . htmlspecialchars($edit_post['title']) : 'Add to ' . htmlspecialchars($types[$type][0]); ?></h2>
             <form method="POST" enctype="multipart/form-data" action="?type=<?php echo $type; ?>">
                 <?php if ($edit_post): ?><input type="hidden" name="post_id" value="<?php echo (int) $edit_post['id']; ?>"><?php endif; ?>
@@ -278,9 +283,7 @@ $form_category = $edit_post['category'] ?? $type;
                 </div>
 
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> <?php echo $edit_post ? 'Save changes' : 'Add post'; ?></button>
-                <?php if ($edit_post): ?>
-                    <a href="?type=<?php echo $type; ?>" class="btn btn-outline-dark" style="margin-left: 10px;">Done</a>
-                <?php endif; ?>
+                <a href="?type=<?php echo $type; ?>" class="btn btn-outline-dark" style="margin-left: 10px;"<?php echo $edit_post ? '' : ' data-closes'; ?>><?php echo $edit_post ? 'Done' : 'Cancel'; ?></a>
             </form>
         </div>
 
@@ -314,7 +317,7 @@ $form_category = $edit_post['category'] ?? $type;
                         <td style="padding: 12px;"><?php echo count($p['photos']); ?></td>
                         <td style="padding: 12px;"><span style="background: <?php echo $p['status'] === 'active' ? '#28a745' : '#64748B'; ?>; color: white; padding: 4px 10px; border-radius: 20px; font-size: 11px;"><?php echo $p['status'] === 'active' ? 'Shown' : 'Hidden'; ?></span></td>
                         <td style="padding: 12px; white-space: nowrap;">
-                            <a href="?type=<?php echo $type; ?>&edit=<?php echo (int) $p['id']; ?>#post-form" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">Edit</a>
+                            <a href="?type=<?php echo $type; ?>&edit=<?php echo (int) $p['id']; ?>#formCard" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;">Edit</a>
                             <a href="?type=<?php echo $type; ?>&action=delete&id=<?php echo (int) $p['id']; ?>" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; background: #dc3545;" onclick="return confirm('Delete this post and all its photos?')">Delete</a>
                         </td>
                     </tr>
@@ -322,7 +325,7 @@ $form_category = $edit_post['category'] ?? $type;
                 </tbody>
             </table>
             <?php else: ?>
-                <p style="text-align: center; padding: 30px; color: var(--text-light);">Nothing here yet. Add the first one with the form above.</p>
+                <p style="text-align: center; padding: 30px; color: var(--text-light);">Nothing here yet. Press <strong>Add</strong> at the top to add the first one.</p>
             <?php endif; ?>
         </div>
     </div>

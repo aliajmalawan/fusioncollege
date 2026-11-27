@@ -130,6 +130,8 @@ try {
     $videos = false;   // table missing: the page explains how to create it
 }
 $table_missing = $videos === false;
+// The form starts hidden: open when editing, after a failed save, or with ?add=1
+$show_form = $edit_video || $is_error || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -155,7 +157,10 @@ $table_missing = $videos === false;
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-video"></i> Gallery Videos</h1>
             </div>
-            <a href="../gallery.php#videos" target="_blank" class="btn btn-outline-dark"><i class="fas fa-eye"></i> View on website</a>
+            <div class="admin-head-actions">
+                <?php if (!$edit_video): ?><a href="?add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Video</a><?php endif; ?>
+                <a href="../gallery.php#videos" target="_blank" class="btn btn-outline-dark"><i class="fas fa-eye"></i> View on website</a>
+            </div>
         </div>
 
         <?php if ($table_missing): ?>
@@ -168,7 +173,7 @@ $table_missing = $videos === false;
 
         <p style="color: var(--text-light); margin-bottom: 20px;">Post the video on the college's Facebook page or YouTube channel (set it to <strong>Public</strong>), then paste its link here. Videos play on the Photo Gallery page and only load when a visitor presses play, so they never slow the website down, and they stream in HD without using the website's storage.</p>
 
-        <div class="card" style="margin-bottom: 30px;">
+        <div class="card" style="margin-bottom: 30px;" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;"><?php echo $edit_video ? 'Edit Video' : 'Add a Video'; ?></h2>
             <form method="POST" enctype="multipart/form-data">
                 <?php if ($edit_video): ?>
@@ -219,9 +224,7 @@ $table_missing = $videos === false;
                 </div>
 
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> <?php echo $edit_video ? 'Update' : 'Add Video'; ?></button>
-                <?php if ($edit_video): ?>
-                    <a href="manage_videos.php" class="btn btn-outline-dark" style="margin-left: 10px;">Cancel</a>
-                <?php endif; ?>
+                <a href="manage_videos.php" class="btn btn-outline-dark" style="margin-left: 10px;"<?php echo $edit_video ? '' : ' data-closes'; ?>>Cancel</a>
             </form>
         </div>
 
@@ -265,7 +268,7 @@ $table_missing = $videos === false;
                 </table>
                 </div>
             <?php elseif (!$table_missing): ?>
-                <p style="text-align: center; padding: 30px; color: var(--text-light);">No videos yet. Add the first one above.</p>
+                <p style="text-align: center; padding: 30px; color: var(--text-light);">No videos yet. Press <strong>Add Video</strong> to add the first one.</p>
             <?php endif; ?>
         </div>
     </div>

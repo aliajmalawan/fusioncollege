@@ -90,6 +90,8 @@ if (isset($_GET['toggle_status'])) {
 
 // Fetch all downloads
 $downloads = mysqli_query($conn, "SELECT * FROM downloads ORDER BY display_order ASC, date DESC");
+// The form starts hidden: open after a failed upload, or with ?add=1
+$show_form = $error !== '' || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -115,6 +117,7 @@ $downloads = mysqli_query($conn, "SELECT * FROM downloads ORDER BY display_order
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;">Manage Downloads</h1>
             </div>
+            <a href="?add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Download</a>
         </div>
 
         <?php if ($message): ?>
@@ -130,7 +133,7 @@ $downloads = mysqli_query($conn, "SELECT * FROM downloads ORDER BY display_order
         <?php endif; ?>
 
         <!-- Add Download Form -->
-        <div class="card" style="margin-bottom: 30px;">
+        <div class="card" style="margin-bottom: 30px;" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;">Add New Download</h2>
             <form method="POST" enctype="multipart/form-data">
                 <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
@@ -159,6 +162,7 @@ $downloads = mysqli_query($conn, "SELECT * FROM downloads ORDER BY display_order
                 <button type="submit" name="add_download" class="btn btn-primary">
                     <i class="fas fa-plus"></i> Add Download
                 </button>
+                <a href="manage_downloads.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;" data-closes>Cancel</a>
             </form>
         </div>
 

@@ -33,3 +33,33 @@ document.addEventListener('change', function (e) {
     var preview = group && group.querySelector('img');
     if (preview) preview.style.opacity = e.target.checked ? '0.3' : '1';
 });
+
+// "Add ..." buttons: <a data-opens="#formCard"> shows a hidden form card in place, and a
+// [data-closes] link inside that card (Cancel) hides it again. The links keep working without
+// JavaScript (?add=1 opens the form on the server side). Edit mode has no add button, so
+// its Cancel stays a normal link back to the list.
+(function () {
+    document.querySelectorAll('a[data-opens]').forEach(btn => {
+        const card = document.querySelector(btn.dataset.opens);
+        if (!card) return;
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            card.hidden = false;
+            btn.hidden = true;
+            btn.setAttribute('aria-expanded', 'true');
+            const first = card.querySelector('input:not([type=hidden]):not([type=radio]):not([type=checkbox]), textarea, select');
+            if (first) first.focus();
+        });
+        card.querySelectorAll('[data-closes]').forEach(cancel => {
+            cancel.addEventListener('click', e => {
+                e.preventDefault();
+                const form = card.querySelector('form');
+                if (form) form.reset();
+                card.hidden = true;
+                btn.hidden = false;
+                btn.setAttribute('aria-expanded', 'false');
+                btn.focus();
+            });
+        });
+    });
+})();

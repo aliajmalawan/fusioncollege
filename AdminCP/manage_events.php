@@ -100,6 +100,8 @@ if (isset($_GET['edit'])) {
 
 // Fetch all events
 $events = mysqli_query($conn, "SELECT * FROM events ORDER BY event_date DESC, id DESC");
+// The form starts hidden: open when editing, after a failed save, or with ?add=1
+$show_form = $edit_event || strpos($message, 'Error') === 0 || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -125,6 +127,7 @@ $events = mysqli_query($conn, "SELECT * FROM events ORDER BY event_date DESC, id
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-calendar-alt"></i> Manage Events</h1>
             </div>
+            <?php if (!$edit_event): ?><a href="?add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Event</a><?php endif; ?>
         </div>
 
         <?php if ($message): ?>
@@ -134,7 +137,7 @@ $events = mysqli_query($conn, "SELECT * FROM events ORDER BY event_date DESC, id
         <?php endif; ?>
 
         <!-- Add/Edit Form -->
-        <div class="card" style="margin-bottom: 30px;">
+        <div class="card" style="margin-bottom: 30px;" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;"><?php echo $edit_event ? 'Edit Event' : 'Add New Event'; ?></h2>
             <form method="POST" enctype="multipart/form-data">
                 <?php if ($edit_event): ?>
@@ -192,9 +195,7 @@ $events = mysqli_query($conn, "SELECT * FROM events ORDER BY event_date DESC, id
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i> <?php echo $edit_event ? 'Update Event' : 'Add Event'; ?>
                 </button>
-                <?php if ($edit_event): ?>
-                    <a href="manage_events.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;">Cancel</a>
-                <?php endif; ?>
+                <a href="manage_events.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;"<?php echo $edit_event ? '' : ' data-closes'; ?>>Cancel</a>
             </form>
         </div>
 
