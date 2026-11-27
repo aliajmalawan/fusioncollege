@@ -123,6 +123,8 @@ $where = $filter === 'all' ? '' : "WHERE status = '" . $filter . "'";
 $alumni = mysqli_query($conn, "SELECT DISTINCT * FROM alumni $where ORDER BY created_at DESC, id DESC");
 $form_photo = $edit && !empty($edit['photo']) ? $edit['photo'] : $default_avatar;
 $editing_id = $edit ? (int) $edit['id'] : 0;
+// The form starts hidden: open when editing, after a failed save, or with ?add=1
+$show_form = $edit || $error !== '' || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -152,7 +154,10 @@ $editing_id = $edit ? (int) $edit['id'] : 0;
                 <p>Add alumni, give each one their own photo, and approve what appears on the Alumni page.</p>
             </div>
         </div>
-        <a href="../alumni.php" target="_blank" rel="noopener" class="ad-btn ghost"><i class="fas fa-arrow-up-right-from-square"></i> View page</a>
+        <div class="admin-head-actions">
+            <?php if (!$edit): ?><a href="?add=1#formCard" class="ad-btn primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Alumni</a><?php endif; ?>
+            <a href="../alumni.php" target="_blank" rel="noopener" class="ad-btn ghost"><i class="fas fa-arrow-up-right-from-square"></i> View page</a>
+        </div>
     </div>
 
     <?php if ($message): ?>
@@ -170,7 +175,7 @@ $editing_id = $edit ? (int) $edit['id'] : 0;
     </div>
 
     <!-- Add / Edit -->
-    <div class="ad-panel" id="alumni-form">
+    <div class="ad-panel" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
         <div class="ad-panel-head">
             <h2><i class="fas <?php echo $edit ? 'fa-pen-to-square' : 'fa-user-plus'; ?>"></i> <?php echo $edit ? 'Edit: ' . $field('student_name') : 'Add new alumni'; ?></h2>
             <?php if ($edit): ?><a href="manage_alumni.php" class="ad-btn ghost"><i class="fas fa-xmark"></i> Cancel</a><?php endif; ?>
@@ -234,6 +239,7 @@ $editing_id = $edit ? (int) $edit['id'] : 0;
                         <a href="manage_alumni.php" class="ad-btn ghost">Cancel</a>
                     <?php else: ?>
                         <button type="submit" name="add_alumni" class="ad-btn primary"><i class="fas fa-plus"></i> Add alumni</button>
+                        <a href="manage_alumni.php" class="ad-btn ghost" data-closes>Cancel</a>
                     <?php endif; ?>
                 </div>
             </form>
@@ -265,7 +271,7 @@ $editing_id = $edit ? (int) $edit['id'] : 0;
                     <tr class="<?php echo $aid === $editing_id ? 'is-editing' : ''; ?>">
                         <td>
                             <div class="ad-person">
-                                <a href="?edit=<?php echo $aid; ?>#alumni-form" title="Change photo"><img src="../<?php echo htmlspecialchars($row_photo); ?>" alt=""></a>
+                                <a href="?edit=<?php echo $aid; ?>#formCard" title="Change photo"><img src="../<?php echo htmlspecialchars($row_photo); ?>" alt=""></a>
                                 <div>
                                     <strong><?php echo htmlspecialchars($alum['student_name']); ?></strong>
                                     <span class="muted">S/O <?php echo htmlspecialchars($alum['father_name']); ?></span>
@@ -279,7 +285,7 @@ $editing_id = $edit ? (int) $edit['id'] : 0;
                         <td><span class="ad-pill <?php echo $st; ?>"><?php echo ucfirst($st); ?></span></td>
                         <td>
                             <div class="ad-actions">
-                                <a href="?edit=<?php echo $aid; ?>#alumni-form" class="ad-icon-btn" title="Edit / change photo"><i class="fas fa-pen"></i> Edit</a>
+                                <a href="?edit=<?php echo $aid; ?>#formCard" class="ad-icon-btn" title="Edit / change photo"><i class="fas fa-pen"></i> Edit</a>
                                 <?php if ($st !== 'approved'): ?><a href="?action=approve&id=<?php echo $aid; ?>" class="ad-icon-btn ok" title="Approve"><i class="fas fa-check"></i> Approve</a><?php endif; ?>
                                 <?php if ($st !== 'rejected'): ?><a href="?action=reject&id=<?php echo $aid; ?>" class="ad-icon-btn no" title="Reject"><i class="fas fa-ban"></i> Reject</a><?php endif; ?>
                                 <a href="?action=delete&id=<?php echo $aid; ?>" class="ad-icon-btn del" title="Delete" onclick="return confirm('Delete this alumni?')"><i class="fas fa-trash"></i> Delete</a>

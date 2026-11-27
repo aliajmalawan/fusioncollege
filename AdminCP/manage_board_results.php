@@ -72,6 +72,8 @@ if (isset($_GET['toggle'])) {
 
 // Fetch all results
 $results = mysqli_query($conn, "SELECT * FROM board_results ORDER BY year DESC, display_order ASC");
+// The form starts hidden: open after a failed upload, or with ?add=1
+$show_form = $error !== '' || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -97,6 +99,7 @@ $results = mysqli_query($conn, "SELECT * FROM board_results ORDER BY year DESC, 
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;">Manage Board Results</h1>
             </div>
+            <a href="?add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Result</a>
         </div>
 
         <?php if ($message): ?>
@@ -112,7 +115,7 @@ $results = mysqli_query($conn, "SELECT * FROM board_results ORDER BY year DESC, 
         <?php endif; ?>
 
         <!-- Add Result Form -->
-        <div class="card" style="margin-bottom: 30px;">
+        <div class="card" style="margin-bottom: 30px;" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;">Add Board Result</h2>
             <form method="POST" enctype="multipart/form-data">
                 <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 15px; margin-bottom: 15px;">
@@ -147,6 +150,7 @@ $results = mysqli_query($conn, "SELECT * FROM board_results ORDER BY year DESC, 
                 <button type="submit" name="add_result" class="btn btn-primary">
                     <i class="fas fa-plus"></i> Add Result
                 </button>
+                <a href="manage_board_results.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;" data-closes>Cancel</a>
             </form>
         </div>
 

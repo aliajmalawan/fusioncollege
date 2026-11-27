@@ -48,6 +48,8 @@ if (isset($_GET['edit'])) {
 // All rows (active and inactive), split into fees and scholarships
 $fee_groups = feeItemsByCategory(true);
 $new_category = isset($categories[$_GET['category'] ?? '']) ? $_GET['category'] : 'fee';
+// The form starts hidden: open when editing, after a failed save, or from an Add link (?add=1)
+$show_form = $edit_item || strpos($message, 'Error') === 0 || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -73,7 +75,10 @@ $new_category = isset($categories[$_GET['category'] ?? '']) ? $_GET['category'] 
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-money-bill-wave"></i> Fee &amp; Scholarships</h1>
             </div>
-            <a href="../fee-scholarships" target="_blank" class="btn btn-outline-dark"><i class="fas fa-eye"></i> View on website</a>
+            <div class="admin-head-actions">
+                <?php if (!$edit_item): ?><a href="?add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Fee or Scholarship</a><?php endif; ?>
+                <a href="../fee-scholarships" target="_blank" class="btn btn-outline-dark"><i class="fas fa-eye"></i> View on website</a>
+            </div>
         </div>
 
         <?php if ($message): ?>
@@ -84,7 +89,7 @@ $new_category = isset($categories[$_GET['category'] ?? '']) ? $_GET['category'] 
 
         <p style="color: var(--text-light); margin-bottom: 20px;">Everything on the <strong>Fee &amp; Scholarships</strong> page (Admissions &rsaquo; Fee &amp; Scholarships in the menu). Choose <strong>Fee</strong> for charges and monthly fees, <strong>Scholarship</strong> for scholarships and concessions. Headings and the notes under each list are edited in Page Content &rsaquo; Fee &amp; Scholarships page.</p>
 
-        <div class="card" style="margin-bottom: 30px;" id="top">
+        <div class="card" style="margin-bottom: 30px;" id="formCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;"><?php echo $edit_item ? 'Edit ' . $categories[$edit_item['category'] ?? 'fee'] : 'Add a Fee or Scholarship'; ?></h2>
             <form method="POST">
                 <?php if ($edit_item): ?>
@@ -138,9 +143,7 @@ $new_category = isset($categories[$_GET['category'] ?? '']) ? $_GET['category'] 
                 </div>
 
                 <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> <?php echo $edit_item ? 'Update' : 'Add'; ?></button>
-                <?php if ($edit_item): ?>
-                    <a href="manage_fee_items.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;">Cancel</a>
-                <?php endif; ?>
+                <a href="manage_fee_items.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;"<?php echo $edit_item ? '' : ' data-closes'; ?>>Cancel</a>
             </form>
         </div>
 
@@ -148,7 +151,7 @@ $new_category = isset($categories[$_GET['category'] ?? '']) ? $_GET['category'] 
         <div class="card" style="margin-bottom: 30px; overflow-x: auto;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
                 <h2 style="color: var(--primary-color); margin: 0;"><i class="fas <?php echo $key === 'fee' ? 'fa-money-bill-wave' : 'fa-award'; ?>"></i> <?php echo $key === 'fee' ? 'Fees' : 'Scholarships'; ?> <span style="color: var(--text-light); font-size: 15px; font-weight: 600;">(<?php echo count($rows); ?>)</span></h2>
-                <a href="?category=<?php echo $key; ?>#top" class="btn btn-outline-dark" style="padding: 8px 14px; font-size: 13px;"><i class="fas fa-plus"></i> Add <?php echo strtolower($name); ?></a>
+                <a href="?category=<?php echo $key; ?>&amp;add=1#formCard" class="btn btn-outline-dark" style="padding: 8px 14px; font-size: 13px;"><i class="fas fa-plus"></i> Add <?php echo strtolower($name); ?></a>
             </div>
             <?php if (!empty($rows)): ?>
                 <table style="width: 100%; border-collapse: collapse;">
