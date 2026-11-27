@@ -7,6 +7,12 @@
  */
 require_once '../includes/config.php';
 require_once __DIR__ . '/includes/admin_guard.php';   // login check, idle timeout, CSRF protection
+
+// Retired from the menu: the logo is set in Page Content > Site-wide (the favicon and app icons
+// are made from it automatically). Old links and bookmarks land there.
+header('Location: manage_content.php?tab=global', true, 302);
+exit;
+
 require_once '../includes/image_helper.php';
 
 if (!isset($_SESSION['admin_logged_in'])) {

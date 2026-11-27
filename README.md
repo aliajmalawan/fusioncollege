@@ -24,7 +24,7 @@ that file is never committed.
 | Contact details (email, phone, address, opening hours, social pages) | AdminCP > Settings > Contact Details |
 | Official website address (domain) | AdminCP > Settings > General Information |
 | Page texts, banners, SEO titles and descriptions | AdminCP > Page Content |
-| Logo and favicon (all browser-tab and phone icon sizes are made automatically) | AdminCP > Logo & Favicon |
+| Logo and favicon (all browser-tab and phone icon sizes are made from the logo automatically) | AdminCP > Page Content > Site-wide |
 | Programs, faculty, gallery, news, results, downloads | their own AdminCP pages |
 | Fees and scholarships (Fee & Scholarships page) | AdminCP > Fee & Scholarships (rows, each marked Fee or Scholarship); headings and notes in Page Content > Fee & Scholarships page |
 | Alumni shown on the website | AdminCP > Alumni (registrations from Register Alumni wait there until approved) |
@@ -83,7 +83,7 @@ Titles follow "Page | Fusion College of Sciences, Shakargarh"; the full name is 
 
 ## Before launch
 
-- [ ] Upload the official logo (and, if wanted, a separate favicon) in AdminCP > Logo & Favicon.
+- [ ] Upload the official logo in AdminCP > Page Content > Site-wide.
       Uploads are kept in `uploads/branding/`, which a deployment never overwrites. (To make a logo the
       built-in default in the repository instead: `C:\xampp\php\php.exe tools\install-logo.php "path\to\logo.png"`.)
 - [ ] Check the imported contact details, opening hours (read as 8 AM - 2 PM) and fees in AdminCP.

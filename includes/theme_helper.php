@@ -325,9 +325,8 @@ function setSiteLogo($path) {
     if ($path !== $default) {
         writeLogoSmall($path);
     }
-    if (!faviconIsUploaded()) {
-        $ok = useLogoForFavicon($path) && $ok;
-    }
+    // The favicon and app icons always follow the logo (the separate favicon upload page is retired)
+    $ok = useLogoForFavicon($path) && $ok;
     return $ok;
 }
 

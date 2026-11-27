@@ -86,14 +86,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($type === 'logo') {
                 if (!empty($_POST['reset__' . $key])) {
-                    setSiteLogo($field['default']);   // also the favicon, unless one was uploaded in Branding
+                    setSiteLogo($field['default']);   // also the favicon and app icons
                     $saved++;
                 } else {
                     $path = saveLogoUpload($_FILES['file__' . $key] ?? null);
                     if ($path === false) {
                         $problems[] = 'Logo: use a PNG, JPG or WebP image up to 20 MB.';
                     } elseif ($path !== null) {
-                        // small header/footer copy and (unless one was uploaded in Branding) the favicon follow the new logo
+                        // small header/footer copy, favicon and app icons follow the new logo
                         setSiteLogo($path);
                         $saved++;
                     }
