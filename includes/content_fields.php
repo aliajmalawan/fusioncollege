@@ -215,6 +215,13 @@ $sectionFields = [
         cf('alumni_form_heading', 'Registration form: heading', 'text', 'Alumni Registration Form'),
         cf('alumni_review_form_eyebrow', 'Review form: small label', 'text', 'Share Feedback'),
         cf('alumni_review_form_heading', 'Review form: heading', 'text', 'Submit Your Review'),
+        cf('alumni_cta_heading', 'Bottom banner: heading', 'text', 'Studied at {site_name}?'),
+        cf('alumni_cta_text', 'Bottom banner: text', 'textarea', 'Join our alumni network: register your profile, tell us where you are now and inspire the students who come after you.'),
+        cf('alumni_register_eyebrow', 'Register Alumni page: banner small label', 'text', 'Alumni Network'),
+        cf('alumni_register_title', 'Register Alumni page: banner title', 'text', 'Alumni Registration'),
+        cf('alumni_register_subtitle', 'Register Alumni page: banner subtitle', 'text', 'Register your profile and stay connected with {site_name}'),
+        cf('seo_alumni_register_title', 'Register Alumni page: browser / Google title', 'text', 'Alumni Registration', 'Shown on the browser tab and in search results. "| Full name" is added automatically.'),
+        cf('seo_alumni_register_description', 'Register Alumni page: Google description', 'textarea', 'Former students of {site_name}, Shakargarh: register as alumni, share where you are now and leave a review of the college.'),
     ],
     'campuses' => [
         cf('campuses_cta_heading', 'Bottom banner: heading', 'text', 'Want to Learn More?'),

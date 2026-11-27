@@ -34,6 +34,7 @@ $pages = [
     'examination' => ['0.7', 'weekly',  [['exam_datesheets', 'created_at'], ['board_results', 'created_at']]],
     'downloads'   => ['0.5', 'monthly', [['downloads', 'created_at']]],
     'alumni'      => ['0.5', 'monthly', [['alumni', 'created_at']]],
+    'alumni-register' => ['0.4', 'yearly', []],
     'contact'     => ['0.8', 'yearly',  []],
     'privacy-policy' => ['0.3', 'yearly', []],
 ];

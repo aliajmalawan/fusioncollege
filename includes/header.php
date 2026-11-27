@@ -143,7 +143,10 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
             pageHasContent('gallery') ? ['Photo Gallery', 'gallery', 'gallery.php'] : null,
             pageHasContent('campuses') ? ['Our Campuses', 'campuses', 'campuses.php'] : null,
         ], ['gallery.php' => 'Student Life']),
-        ['Alumni', 'alumni', 'alumni.php'],
+        $nav_group('Alumni', [
+            ['Our Alumni', 'alumni', 'alumni.php'],
+            ['Register Alumni', 'alumni-register', 'alumni-register.php'],
+        ]),
         pageHasContent('downloads') ? ['Downloads', 'downloads', 'downloads.php'] : null,
         pageHasContent('events') ? ['News & Events', 'events', 'events.php'] : null,
         ['Contact Us', 'contact', 'contact.php'],

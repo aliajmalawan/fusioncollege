@@ -4936,3 +4936,150 @@ body.lightbox-open { overflow: hidden; }
     background: var(--royal);
     color: var(--white);
 }
+
+/* ==========================================================================
+   Alumni: directory (alumni.php) and registration page (alumni-register.php)
+   ========================================================================== */
+.alumni-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    margin: -10px auto 32px;
+    max-width: 860px;
+}
+.alumni-filters label { margin: 0; }
+.alumni-filters select,
+.alumni-search input {
+    height: 48px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--surface, #fff);
+    color: var(--text);
+    font: inherit;
+    font-size: 15px;
+}
+.alumni-filters select { padding: 0 40px 0 18px; }
+.alumni-search { position: relative; flex: 1 1 280px; }
+.alumni-search i { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+.alumni-search input { width: 100%; padding: 0 18px 0 46px; }
+.alumni-filters select:focus,
+.alumni-search input:focus { outline: none; border-color: var(--royal); box-shadow: 0 0 0 3px var(--royal-soft); }
+
+.alumni-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+    gap: 24px;
+}
+.alumni-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 28px 22px 24px;
+    background: var(--surface, #fff);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--royal);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+.alumni-card[hidden] { display: none; }
+.alumni-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-md); }
+.alumni-photo {
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 16px;
+    border: 4px solid var(--royal-soft);
+}
+.alumni-card h3 { font-size: 19px; margin: 0 0 4px; color: var(--navy); }
+.alumni-batch { color: var(--royal); font-weight: 600; font-size: 14px; margin: 0 0 12px; }
+.alumni-job,
+.alumni-city { color: var(--text); font-size: 14.5px; margin: 0 0 6px; }
+.alumni-job i,
+.alumni-city i { color: var(--red); margin-right: 4px; }
+.alumni-quote {
+    margin: 12px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-style: italic;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.alumni-none { text-align: center; color: var(--text-muted); padding: 30px 0 0; }
+
+.alumni-cta-section { padding-top: 0; }
+.alumni-cta-section:first-child,
+.bg-light + .alumni-cta-section { padding-top: 72px; }
+.alumni-cta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 28px;
+    flex-wrap: wrap;
+    padding: 40px 44px;
+    border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--navy) 0%, var(--royal-dark) 100%);
+    border-bottom: 4px solid var(--red);
+    color: var(--white);
+}
+.alumni-cta h2 { color: var(--white); margin: 0 0 8px; font-size: clamp(24px, 3vw, 32px); }
+.alumni-cta p { color: rgba(255, 255, 255, 0.82); margin: 0; max-width: 560px; }
+.alumni-cta-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.alumni-register-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    max-width: 800px;
+    margin: 0 auto 28px;
+}
+.alumni-register-steps > div {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    background: var(--royal-soft);
+    border-radius: var(--radius-md);
+}
+.alumni-register-steps span {
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--white);
+    font-weight: 700;
+}
+.alumni-register-steps p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--text); }
+
+.alumni-info { width: 100%; }
+
+/* phones: a compact row (photo left, details right) so the list stays short */
+@media (max-width: 600px) {
+    .alumni-grid { gap: 14px; }
+    .alumni-card { flex-direction: row; align-items: flex-start; text-align: left; gap: 14px; padding: 18px 16px; border-top-width: 1px; border-left: 4px solid var(--royal); }
+    .alumni-photo { width: 72px; height: 72px; margin: 0; flex-shrink: 0; border-width: 3px; }
+    .alumni-card h3 { font-size: 17px; }
+    .alumni-batch { margin-bottom: 8px; font-size: 13px; }
+    .alumni-job, .alumni-city { font-size: 13.5px; }
+    .alumni-quote { -webkit-line-clamp: 3; font-size: 13px; padding-top: 8px; margin-top: 8px; }
+}
+
+@media (max-width: 700px) {
+    .alumni-register-steps { grid-template-columns: 1fr; gap: 10px; }
+    .alumni-cta { padding: 28px 22px; }
+    .alumni-cta-actions, .alumni-cta-actions .btn { width: 100%; }
+    .alumni-filters select { flex: 1 1 140px; width: 100%; }
+    .alumni-filters label:not(.alumni-search) { flex: 1 1 140px; }
+}

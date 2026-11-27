@@ -470,7 +470,7 @@ while ($life_result && ($cat = mysqli_fetch_assoc($life_result))) {
             <button type="button" class="testimonial-nav next" aria-label="Next review"><i class="fas fa-chevron-right"></i></button>
         </div>
         <div class="text-center mt-30">
-            <a href="alumni#review" class="btn btn-outline-dark">Share Your Experience</a>
+            <a href="alumni-register#review" class="btn btn-outline-dark">Share Your Experience</a>
         </div>
     </div>
 </section>
