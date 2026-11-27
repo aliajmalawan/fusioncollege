@@ -73,7 +73,7 @@ $show_form = $edit_item || strpos($message, 'Error') === 0 || isset($_GET['add']
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 15px;">
             <div class="admin-topbar-left">
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
-                <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-money-bill-wave"></i> Fee &amp; Scholarships</h1>
+                <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-hand-holding-dollar"></i> Fee &amp; Scholarships</h1>
             </div>
             <div class="admin-head-actions">
                 <?php if (!$edit_item): ?><a href="?add=1#formCard" class="btn btn-primary" data-opens="#formCard" aria-controls="formCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Fee or Scholarship</a><?php endif; ?>
@@ -103,7 +103,7 @@ $show_form = $edit_item || strpos($message, 'Error') === 0 || isset($_GET['add']
                         <?php foreach ($categories as $key => $name): ?>
                         <label class="fee-cat-option">
                             <input type="radio" name="category" value="<?php echo $key; ?>" <?php echo $form_category === $key ? 'checked' : ''; ?>>
-                            <span><i class="fas <?php echo $key === 'fee' ? 'fa-money-bill-wave' : 'fa-award'; ?>"></i> <?php echo $name; ?><small><?php echo $key === 'fee' ? 'Charges and monthly fees' : 'Scholarships and concessions'; ?></small></span>
+                            <span><i class="fas <?php echo $key === 'fee' ? 'fa-receipt' : 'fa-award'; ?>"></i> <?php echo $name; ?><small><?php echo $key === 'fee' ? 'Charges and monthly fees' : 'Scholarships and concessions'; ?></small></span>
                         </label>
                         <?php endforeach; ?>
                     </div>
@@ -150,7 +150,7 @@ $show_form = $edit_item || strpos($message, 'Error') === 0 || isset($_GET['add']
         <?php foreach ($categories as $key => $name): $rows = $fee_groups[$key]; ?>
         <div class="card" style="margin-bottom: 30px; overflow-x: auto;">
             <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
-                <h2 style="color: var(--primary-color); margin: 0;"><i class="fas <?php echo $key === 'fee' ? 'fa-money-bill-wave' : 'fa-award'; ?>"></i> <?php echo $key === 'fee' ? 'Fees' : 'Scholarships'; ?> <span style="color: var(--text-light); font-size: 15px; font-weight: 600;">(<?php echo count($rows); ?>)</span></h2>
+                <h2 style="color: var(--primary-color); margin: 0;"><i class="fas <?php echo $key === 'fee' ? 'fa-receipt' : 'fa-award'; ?>"></i> <?php echo $key === 'fee' ? 'Fees' : 'Scholarships'; ?> <span style="color: var(--text-light); font-size: 15px; font-weight: 600;">(<?php echo count($rows); ?>)</span></h2>
                 <a href="?category=<?php echo $key; ?>&amp;add=1#formCard" class="btn btn-outline-dark" style="padding: 8px 14px; font-size: 13px;"><i class="fas fa-plus"></i> Add <?php echo strtolower($name); ?></a>
             </div>
             <?php if (!empty($rows)): ?>
