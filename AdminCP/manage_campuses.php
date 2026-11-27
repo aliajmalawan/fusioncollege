@@ -98,6 +98,9 @@ if (isset($_GET['edit'])) {
 
 // Fetch all campuses
 $campuses = mysqli_query($conn, "SELECT * FROM campuses ORDER BY display_order ASC, id ASC");
+
+$form_failed = strpos($message, 'Error') === 0;
+$show_form = $edit_campus || $form_failed || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -123,16 +126,19 @@ $campuses = mysqli_query($conn, "SELECT * FROM campuses ORDER BY display_order A
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;">Manage Campuses</h1>
             </div>
+            <?php if (!$edit_campus): ?>
+            <a href="?add=1#campusFormCard" class="btn btn-primary" id="addCampusBtn" aria-controls="campusFormCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Campus</a>
+            <?php endif; ?>
         </div>
 
         <?php if ($message): ?>
-            <div style="background: #d4edda; color: #155724; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+            <div style="background: <?php echo $form_failed ? '#f8d7da' : '#d4edda'; ?>; color: <?php echo $form_failed ? '#721c24' : '#155724'; ?>; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
                 <?php echo $message; ?>
             </div>
         <?php endif; ?>
 
-        <!-- Add/Edit Form -->
-        <div class="card" style="margin-bottom: 30px;">
+        <!-- Add/Edit Form: hidden until "Add Campus" or Edit is pressed -->
+        <div class="card" style="margin-bottom: 30px;" id="campusFormCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;"><?php echo $edit_campus ? 'Edit Campus' : 'Add New Campus'; ?></h2>
             <form method="POST" enctype="multipart/form-data">
                 <?php if ($edit_campus): ?>
@@ -208,9 +214,7 @@ $campuses = mysqli_query($conn, "SELECT * FROM campuses ORDER BY display_order A
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i> <?php echo $edit_campus ? 'Update Campus' : 'Add Campus'; ?>
                 </button>
-                <?php if ($edit_campus): ?>
-                    <a href="manage_campuses.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;">Cancel</a>
-                <?php endif; ?>
+                <a href="manage_campuses.php" class="btn btn-primary" id="cancelCampusBtn" style="background: var(--text-light); margin-left: 10px;">Cancel</a>
             </form>
         </div>
 
@@ -259,5 +263,32 @@ $campuses = mysqli_query($conn, "SELECT * FROM campuses ORDER BY display_order A
     </div>
 </div>
 <script src="assets/admin.js?v=<?php echo assetVersion('AdminCP/assets/admin.js'); ?>"></script>
+<script>
+// "Add Campus" opens the form in place (the link also works without JavaScript: ?add=1)
+(function () {
+    const btn = document.getElementById('addCampusBtn');
+    const card = document.getElementById('campusFormCard');
+    const cancel = document.getElementById('cancelCampusBtn');
+    if (!btn || !card) return;
+    btn.addEventListener('click', e => {
+        e.preventDefault();
+        card.hidden = false;
+        btn.hidden = true;
+        btn.setAttribute('aria-expanded', 'true');
+        const first = card.querySelector('input:not([type=hidden]), textarea, select');
+        if (first) first.focus();
+    });
+    if (cancel && !document.querySelector('input[name="campus_id"]')) {
+        cancel.addEventListener('click', e => {
+            e.preventDefault();
+            card.querySelector('form').reset();
+            card.hidden = true;
+            btn.hidden = false;
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+        });
+    }
+})();
+</script>
 </body>
 </html>
