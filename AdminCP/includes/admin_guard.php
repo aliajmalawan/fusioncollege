@@ -64,6 +64,20 @@ if ($needs_token) {
 header('Cache-Control: no-store, private');
 header('Referrer-Policy: same-origin');
 
+// A server error on an admin page shows its message on the page (only to the logged-in admin)
+// instead of leaving the page blank; it is still written to the server's error_log as well.
+register_shutdown_function(function () {
+    $e = error_get_last();
+    if (!$e || !in_array($e['type'], [E_ERROR, E_PARSE, E_CORE_ERROR, E_COMPILE_ERROR], true) || empty($_SESSION['admin_logged_in'])) {
+        return;
+    }
+    $where = basename((string) $e['file']) . ' line ' . (int) $e['line'];
+    echo '<div role="alert" style="margin:20px;padding:16px 20px;border-radius:10px;background:#FDECEC;border:1px solid #F5B5B7;color:#B9161B;font:14px/1.6 Inter,Arial,sans-serif;">'
+        . '<strong>This page hit a server error and could not finish loading.</strong><br>'
+        . htmlspecialchars(strtok((string) $e['message'], "\n")) . ' <span style="color:#64748B;">(' . htmlspecialchars($where) . ')</span><br>'
+        . 'Please send this message to the website developer.</div>';
+});
+
 // Add the token to every POST form and every action link on the page
 ob_start(function ($html) {
     $token = htmlspecialchars($_SESSION['admin_csrf'] ?? '', ENT_QUOTES);
