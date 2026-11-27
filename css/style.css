@@ -4741,15 +4741,16 @@ body.lightbox-open { overflow: hidden; }
 
 .facilities-split {
     display: grid;
-    grid-template-columns: 5fr 7fr;
-    gap: 64px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 56px;
     align-items: center;
 }
 
+/* shown whole, in its own shape: the photo is often a designed graphic with text that must not be cropped */
 .facilities-media img {
+    display: block;
     width: 100%;
-    aspect-ratio: 4 / 5;
-    object-fit: cover;
+    height: auto;
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-md);
 }
@@ -4783,7 +4784,6 @@ body.lightbox-open { overflow: hidden; }
 
 @media (max-width: 900px) {
     .facilities-split { grid-template-columns: 1fr; gap: 36px; }
-    .facilities-media img { aspect-ratio: 16 / 10; }
 }
 
 @media (max-width: 560px) {

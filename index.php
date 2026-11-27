@@ -293,7 +293,7 @@ $program_cols = count($home_programs) === 4 ? 'cols-4' : (count($home_programs) 
     <div class="container">
         <div class="facilities-split">
             <div class="facilities-media reveal">
-                <?php echo responsivePicture(content('home_facilities_image'), content('home_facilities_heading'), '(max-width: 900px) 92vw, 520px', ' loading="lazy"'); ?>
+                <?php echo responsivePicture(content('home_facilities_image'), content('home_facilities_heading'), '(max-width: 900px) 92vw, 600px', ' loading="lazy"'); ?>
             </div>
             <div class="facilities-copy reveal">
                 <span class="eyebrow"><?php echo htmlspecialchars(content('home_facilities_eyebrow')); ?></span>

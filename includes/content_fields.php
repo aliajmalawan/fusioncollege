@@ -86,7 +86,7 @@ $registry = [
         cf('home_facilities_eyebrow', 'Facilities: small label', 'text', 'Campus & Facilities', 'The facility cards themselves are in Feature Cards -> Facilities.'),
         cf('home_facilities_heading', 'Facilities: heading', 'text', 'Our Facilities'),
         cf('home_facilities_subtitle', 'Facilities: subtitle', 'text', 'Facilities that support learning at {site_name}'),
-        cf('home_facilities_image', 'Facilities: photo', 'image', 'uploads/site/fcs-facilities-multimedia-class.jpg', 'Shown beside the facilities list (landscape or square).'),
+        cf('home_facilities_image', 'Facilities: photo', 'image', 'uploads/site/fcs-facilities-multimedia-class.jpg', 'Shown whole beside the facilities list, in its own shape (nothing is cropped), so a designed graphic with text works too. Landscape 4:3 fits best.'),
         cf('home_philosophy_eyebrow', 'Philosophy: small label', 'text', 'Our Philosophy'),
         cf('home_philosophy_heading', 'Philosophy: heading', 'text', 'Understanding, Not Memorisation'),
         cf('home_philosophy_text', 'Philosophy: paragraph', 'textarea', "At {site_name}, we believe science is learned by understanding, questioning and practising, not by memorising. Our aim is to explain concepts clearly, connect them to the real world, and help every student turn hard work into strong results."),
