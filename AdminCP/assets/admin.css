@@ -526,3 +526,39 @@ body {
 
 /* page header: Add button next to "View on website" */
 .admin-head-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+
+/* Leadership Messages */
+.ld-section { margin: 6px 0 14px; padding-bottom: 6px; border-bottom: 1px solid #E2E8F0; color: #1456C0; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ld-images { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px; }
+.ld-image-box { display: grid; grid-template-columns: 110px 1fr; gap: 16px; align-items: start; padding: 14px; border: 1px solid #E2E8F0; border-radius: 12px; background: #F8FAFC; }
+.ld-image-preview { width: 110px; height: 110px; border-radius: 50%; overflow: hidden; background: #E8EFFB; display: flex; align-items: center; justify-content: center; }
+.ld-image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.ld-image-preview.is-signature { border-radius: 10px; height: 70px; background: #fff; border: 1px dashed #CBD5E1; }
+.ld-image-preview.is-signature img { object-fit: contain; }
+.ld-image-empty { display: flex; flex-direction: column; align-items: center; gap: 4px; color: #64748B; font-size: 11.5px; text-align: center; }
+.ld-image-empty i { font-size: 22px; color: #1456C0; }
+.ld-message-meta { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; color: #64748B; font-size: 13px; }
+.ld-message-meta i { color: #1456C0; }
+#ld_count { font-weight: 600; color: #0B1F4D; }
+
+.ld-list { display: grid; gap: 18px; }
+.ld-card { display: grid; grid-template-columns: 120px 1fr; gap: 22px; padding: 22px; background: #fff; border: 1px solid #E2E8F0; border-left: 4px solid #1456C0; border-radius: 14px; box-shadow: 0 1px 3px rgba(23, 32, 51, .05); }
+.ld-card.is-hidden-leader { border-left-color: #94A3B8; background: #F8FAFC; }
+.ld-card-photo img, .ld-card-photo span { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; display: flex; align-items: center; justify-content: center; background: #E8EFFB; color: #0B1F4D; font-size: 34px; border: 3px solid #E8EFFB; }
+.ld-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.ld-role { color: #E31E24; font-size: 12px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.ld-card h3 { margin: 4px 0 2px; color: #0B1F4D; font-size: 20px; }
+.ld-designation { margin: 0; color: #64748B; font-size: 14px; }
+.ld-status { flex-shrink: 0; padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.ld-status.is-on { background: #DCFCE7; color: #166534; }
+.ld-status.is-off { background: #E2E8F0; color: #475569; }
+.ld-excerpt { margin: 12px 0; color: #334155; font-style: italic; line-height: 1.7; }
+.ld-card-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: #64748B; font-size: 13px; margin-bottom: 14px; }
+.ld-card-meta i { color: #1456C0; margin-right: 4px; }
+.ld-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.ld-card-actions .btn { padding: 8px 14px; font-size: 13px; }
+@media (max-width: 600px) {
+    .ld-card { grid-template-columns: 1fr; padding: 16px; }
+    .ld-card-photo img, .ld-card-photo span { width: 88px; height: 88px; }
+    .ld-image-box { grid-template-columns: 1fr; }
+}
