@@ -28,6 +28,7 @@ that file is never committed.
 | Programs, faculty, gallery, news, results, downloads | their own AdminCP pages |
 | Fees and scholarships (Fee & Scholarships page) | AdminCP > Fee & Scholarships (rows, each marked Fee or Scholarship); headings and notes in Page Content > Fee & Scholarships page |
 | Alumni shown on the website | AdminCP > Alumni (registrations from Register Alumni wait there until approved) |
+| Trips, Functions, Daily Events (Student Life menu) | AdminCP > Student Life (posts with photos; the tables are created automatically); banners and intro lines in Page Content |
 | Colours and fonts | `css/style.css` (design tokens at the top: navy, royal blue, red; Manrope and Inter) |
 | Admin username, email and password | AdminCP > My Account |
 | Visitor statistics | AdminCP > Website Analytics (today's numbers also on the Dashboard) |
