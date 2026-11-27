@@ -267,50 +267,6 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $error_message === '') {
     </div>
 </section>
 
-<!-- Fee Information: only once real fees are entered in Admin > Fee Items -->
-<?php
-$fee_rows = [];
-$fee_result = mysqli_query($conn, "SELECT DISTINCT * FROM fee_items WHERE status = 'active' ORDER BY display_order ASC, id ASC");
-if ($fee_result) {
-    while ($row = mysqli_fetch_assoc($fee_result)) {
-        $fee_rows[] = $row;
-    }
-}
-?>
-<?php if (!empty($fee_rows)): ?>
-<section class="bg-light" id="fees">
-    <div class="container">
-        <div class="section-header reveal">
-            <span class="eyebrow"><?php echo htmlspecialchars(content('adm_fee_eyebrow')); ?></span>
-            <h2><?php echo htmlspecialchars(content('adm_fee_heading')); ?></h2>
-            <p><?php echo htmlspecialchars(content('adm_fee_subtitle')); ?></p>
-        </div>
-
-        <div class="card fee-card">
-            <div style="text-align: center; margin-bottom: 30px;">
-                <i class="fas fa-money-bill-wave" style="font-size: 60px; color: var(--accent-color);"></i>
-            </div>
-
-            <ul style="list-style: none; padding: 0;">
-                <?php foreach ($fee_rows as $i => $row): ?>
-                <li style="display: flex; align-items: center; justify-content: space-between; gap: 15px; padding: 15px 0; <?php echo $i < count($fee_rows) - 1 ? 'border-bottom: 1px solid var(--border-color);' : ''; ?>">
-                    <span style="display: flex; align-items: center; gap: 12px; font-weight: 600;">
-                        <i class="fas <?php echo htmlspecialchars($row['icon']); ?>" style="color: var(--primary-color); width: 20px; text-align: center;"></i>
-                        <?php echo htmlspecialchars($row['label']); ?>
-                    </span>
-                    <span class="fee-amount"><?php echo htmlspecialchars($row['amount']); ?></span>
-                </li>
-                <?php endforeach; ?>
-            </ul>
-
-            <div style="background: var(--bg-light); padding: 20px; border-radius: 10px; margin-top: 30px; text-align: center;">
-                <p style="margin: 0;"><?php echo nl2br(htmlspecialchars(content('adm_fee_note'))); ?></p>
-            </div>
-        </div>
-    </div>
-</section>
-<?php endif; ?>
-
 <!-- Contact Info -->
 <section>
     <div class="container">
@@ -319,6 +275,9 @@ if ($fee_result) {
             <p><?php echo htmlspecialchars(content('adm_cta_text')); ?></p>
             <div class="btn-group" style="justify-content: center;">
                 <a href="contact" class="btn btn-secondary">Contact Us</a>
+                <?php if (pageHasContent('fee-scholarships')): ?>
+                <a href="fee-scholarships" class="btn btn-outline"><i class="fas fa-money-bill-wave"></i> Fee &amp; Scholarships</a>
+                <?php endif; ?>
                 <?php $admission_phone = trim(explode(',', getSitePhone())[0]); ?>
                 <?php if ($admission_phone !== ''): ?>
                 <a href="tel:<?php echo htmlspecialchars(str_replace([' ', '-'], '', $admission_phone)); ?>" class="btn btn-outline"><i class="fas fa-phone"></i> Call Now</a>

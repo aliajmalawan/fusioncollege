@@ -344,6 +344,7 @@ function pageHasContent($page) {
         'events' => ['events', 'news'],
         'examination' => ['exam_datesheets', 'board_results'],
         'downloads' => ['downloads'],
+        'fee-scholarships' => ['fee_items'],
     ];
     if (!isset($tables[$page])) {
         return true;
@@ -359,6 +360,41 @@ function pageHasContent($page) {
         }
     }
     return $cache[$page];
+}
+
+/**
+ * Fee & Scholarships rows (AdminCP > Fee & Scholarships), split by their category:
+ * ['fee' => [...], 'scholarship' => [...]], active rows only unless $all.
+ * The first call on a database without the `category` column adds it, files the existing
+ * scholarship rows under 'scholarship' and moves the scholarship rules out of the fee note.
+ */
+function feeItemsByCategory($all = false) {
+    global $conn;
+    static $checked = false;
+    if (!$checked) {
+        $checked = true;
+        try {
+            $col = mysqli_query($conn, "SHOW COLUMNS FROM fee_items LIKE 'category'");
+            if ($col && mysqli_num_rows($col) === 0) {
+                mysqli_query($conn, "ALTER TABLE fee_items ADD COLUMN category ENUM('fee','scholarship') NOT NULL DEFAULT 'fee' AFTER id");
+                mysqli_query($conn, "UPDATE fee_items SET category = 'scholarship' WHERE label LIKE '%scholarship%' OR label LIKE '9th class%' OR label LIKE '10th class%' OR icon IN ('fa-trophy', 'fa-award', 'fa-medal', 'fa-star')");
+                $note = (string) getSetting('adm_fee_note', '');
+                $cut = strpos($note, 'Scholarships need');
+                if ($cut !== false && $cut > 0 && getSetting('fees_scholarship_note', null) === null) {
+                    saveSetting('fees_scholarship_note', trim(substr($note, $cut)));
+                    saveSetting('adm_fee_note', trim(substr($note, 0, $cut)));
+                }
+            }
+        } catch (mysqli_sql_exception $e) {
+            error_log('fee_items category: ' . $e->getMessage());
+        }
+    }
+    $groups = ['fee' => [], 'scholarship' => []];
+    $result = mysqli_query($conn, "SELECT DISTINCT * FROM fee_items" . ($all ? '' : " WHERE status = 'active'") . " ORDER BY display_order ASC, id ASC");
+    while ($result && ($row = mysqli_fetch_assoc($result))) {
+        $groups[($row['category'] ?? 'fee') === 'scholarship' ? 'scholarship' : 'fee'][] = $row;
+    }
+    return $groups;
 }
 
 /**

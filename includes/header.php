@@ -137,7 +137,10 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
             ['Programs & Courses', 'courses', 'courses.php'],
             pageHasContent('examination') ? ['Examination', 'examination', 'examination.php'] : null,
         ], ['courses.php' => 'Programs']),
-        ['Admissions', 'admission', 'admission.php'],
+        $nav_group('Admissions', [
+            ['Apply for Admission', 'admission', 'admission.php'],
+            pageHasContent('fee-scholarships') ? ['Fee & Scholarships', 'fee-scholarships', 'fee-scholarships.php'] : null,
+        ], ['admission.php' => 'Admissions']),
         pageHasContent('faculty') ? ['Faculty', 'faculty', 'faculty.php'] : null,
         $nav_group('Student Life', [
             pageHasContent('gallery') ? ['Photo Gallery', 'gallery', 'gallery.php'] : null,
