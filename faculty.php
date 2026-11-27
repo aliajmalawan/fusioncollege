@@ -15,7 +15,7 @@ $meta_description = content('seo_faculty_description');
         <div class="card-grid">
             <?php
             // Fetch faculty from database
-            $faculty_query = "SELECT DISTINCT * FROM faculty WHERE status = 'active' ORDER BY display_order ASC";
+            $faculty_query = "SELECT DISTINCT * FROM faculty WHERE status = 'active' ORDER BY display_order ASC, id ASC";
             $faculty_result = mysqli_query($conn, $faculty_query);
 
             if ($faculty_result && mysqli_num_rows($faculty_result) > 0) {
