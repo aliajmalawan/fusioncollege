@@ -6,6 +6,34 @@ require_once 'includes/settings_helper.php';
 $datesheets = mysqli_query($conn, "SELECT DISTINCT * FROM exam_datesheets WHERE status = 'active' ORDER BY exam_year DESC");
 
 // Fetch active board results
+ensureBoardResultFiles();   // results may be a photo, a PDF or both
+
+/** One result card: the poster photo (opens the PDF when there is one, else the full photo), or a PDF tile. */
+function renderBoardResultCard(array $result) {
+    $files = boardResultFiles($result);
+    $title = htmlspecialchars($result['title']);
+    $open = $files['pdf'] !== '' ? $files['pdf'] : $files['image'];
+    echo '<article class="card result-card">';
+    if ($files['image'] !== '') {
+        $thumb = mediaThumb($files['image'], 640);
+        echo '<a class="result-media" href="' . htmlspecialchars($open) . '" target="_blank" rel="noopener" aria-label="Open ' . $title . '">'
+            . '<img src="' . htmlspecialchars($thumb['src']) . '" alt="' . $title . '" loading="lazy" decoding="async">'
+            . ($files['pdf'] !== '' ? '<span class="result-pdf-badge"><i class="fas fa-file-pdf" aria-hidden="true"></i> PDF</span>' : '')
+            . '</a>';
+    } elseif ($files['pdf'] !== '') {
+        echo '<a class="result-media result-pdf-tile" href="' . htmlspecialchars($files['pdf']) . '" target="_blank" rel="noopener" aria-label="Open the PDF: ' . $title . '">'
+            . '<i class="fas fa-file-pdf" aria-hidden="true"></i><span>PDF result</span></a>';
+    }
+    echo '<h4>' . $title . '</h4>';
+    echo '<p class="result-year">Year: ' . (int) $result['year'] . '</p>';
+    if ($files['pdf'] !== '') {
+        echo '<div class="result-actions">'
+            . '<a class="btn btn-primary" href="' . htmlspecialchars($files['pdf']) . '" target="_blank" rel="noopener"><i class="fas fa-eye" aria-hidden="true"></i> View PDF</a>'
+            . '<a class="btn btn-outline-dark" href="' . htmlspecialchars($files['pdf']) . '" download><i class="fas fa-download" aria-hidden="true"></i> Download</a>'
+            . '</div>';
+    }
+    echo '</article>';
+}
 $matric_results = mysqli_query($conn, "SELECT DISTINCT * FROM board_results WHERE status = 'active' AND board_type = 'Matric' ORDER BY year DESC, display_order ASC");
 $inter_results = mysqli_query($conn, "SELECT DISTINCT * FROM board_results WHERE status = 'active' AND board_type = 'Intermediate' ORDER BY year DESC, display_order ASC");
 
@@ -103,11 +131,7 @@ $meta_description = content('seo_examination_description');
                     <?php
                     if ($inter_results && mysqli_num_rows($inter_results) > 0) {
                         while ($result = mysqli_fetch_assoc($inter_results)) {
-                            echo '<div class="card">';
-                            echo '<img src="' . htmlspecialchars($result['image_path']) . '" alt="' . htmlspecialchars($result['title']) . '" loading="lazy" style="width: 100%; height: 250px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 15px; cursor: pointer; box-shadow: var(--shadow-xs);" onclick="window.open(\'' . htmlspecialchars($result['image_path'], ENT_QUOTES) . '\', \'_blank\')">';
-                            echo '<h4 style="color: var(--primary-color); margin-bottom: 10px;">' . htmlspecialchars($result['title']) . '</h4>';
-                            echo '<p style="color: var(--text-light);">Year: ' . $result['year'] . '</p>';
-                            echo '</div>';
+                            renderBoardResultCard($result);
                         }
                     } else {
                         echo '<div style="grid-column: 1 / -1;">'; renderEmptyState('fa-trophy', 'No Intermediate results yet', 'Results will be posted here once the board announces them.'); echo '</div>';
@@ -123,11 +147,7 @@ $meta_description = content('seo_examination_description');
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 30px;">
                     <?php
                     while ($result = mysqli_fetch_assoc($matric_results)) {
-                        echo '<div class="card">';
-                        echo '<img src="' . htmlspecialchars($result['image_path']) . '" alt="' . htmlspecialchars($result['title']) . '" loading="lazy" style="width: 100%; height: 250px; object-fit: cover; border-radius: var(--radius-sm); margin-bottom: 15px; cursor: pointer; box-shadow: var(--shadow-xs);" onclick="window.open(\'' . htmlspecialchars($result['image_path'], ENT_QUOTES) . '\', \'_blank\')">';
-                        echo '<h4 style="color: var(--primary-color); margin-bottom: 10px;">' . htmlspecialchars($result['title']) . '</h4>';
-                        echo '<p style="color: var(--text-light);">Year: ' . $result['year'] . '</p>';
-                        echo '</div>';
+                        renderBoardResultCard($result);
                     }
                     ?>
                 </div>

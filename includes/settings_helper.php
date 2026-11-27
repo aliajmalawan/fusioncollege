@@ -369,6 +369,36 @@ function pageHasContent($page) {
 }
 
 /**
+ * Board results can be a poster photo, a PDF, or both. The first call adds the `file_path` (PDF)
+ * column, lets `image_path` be empty for PDF-only results, and repairs paths saved as
+ * "../uploads/..." by the old admin form. Returns the paths relative to the site root.
+ */
+function ensureBoardResultFiles() {
+    global $conn;
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    try {
+        $col = mysqli_query($conn, "SHOW COLUMNS FROM board_results LIKE 'file_path'");
+        if ($col && mysqli_num_rows($col) === 0) {
+            mysqli_query($conn, "ALTER TABLE board_results ADD COLUMN file_path VARCHAR(255) NULL AFTER image_path");
+            mysqli_query($conn, "ALTER TABLE board_results MODIFY image_path VARCHAR(255) NOT NULL DEFAULT ''");
+        }
+        mysqli_query($conn, "UPDATE board_results SET image_path = SUBSTRING(image_path, 4) WHERE image_path LIKE '../%'");
+    } catch (mysqli_sql_exception $e) {
+        error_log('board_results PDF column: ' . $e->getMessage());
+    }
+}
+
+/** ['image' => path or '', 'pdf' => path or ''] for one board_results row, relative to the site root. */
+function boardResultFiles(array $row) {
+    $clean = static fn($p) => preg_replace('~^(\.\./)+~', '', trim((string) $p));
+    return ['image' => $clean($row['image_path'] ?? ''), 'pdf' => $clean($row['file_path'] ?? '')];
+}
+
+/**
  * Student Life pages (menu: Student Life). key = page file / address and the post category;
  * value = [menu and page title, icon]. Posts are added in AdminCP > Student Life.
  */

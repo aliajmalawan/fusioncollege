@@ -11,53 +11,99 @@ if (!isset($_SESSION['admin_logged_in'])) {
 $message = '';
 $error = '';
 
-// Add board result
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_result'])) {
-    $title = mysqli_real_escape_string($conn, $_POST['title']);
-    $board_type = mysqli_real_escape_string($conn, $_POST['board_type']);
-    $year = intval($_POST['year']);
-    $display_order = intval($_POST['display_order']);
+ensureBoardResultFiles();   // PDF column, repaired paths (first run only)
 
-    // Image upload
-    if (isset($_FILES['image']) && $_FILES['image']['error'] == 0) {
-        $allowed = array('jpg', 'jpeg', 'png');
-        $file_ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
-
-        if (in_array($file_ext, $allowed)) {
-            $upload_dir = '../uploads/results/';
-            $base_filename = time() . '_' . uniqid();
-            $image_name = compressUploadedPhotoAsJpeg($_FILES['image']['tmp_name'], $upload_dir, $base_filename, 2000, 88);
-
-            if ($image_name) {
-                $image_path = $upload_dir . $image_name;
-                $image_savings = describeCompressionSavings($_FILES['image']['tmp_name'], $image_path);
-                $sql = "INSERT INTO board_results (title, board_type, year, image_path, display_order)
-                        VALUES ('$title', '$board_type', $year, '$image_path', $display_order)";
-
-                if (mysqli_query($conn, $sql)) {
-                    $message = "Board result added successfully! Image compressed{$image_savings}.";
-                } else {
-                    $error = 'Database error!';
-                }
-            } else {
-                $error = 'Failed to upload image';
-            }
-        } else {
-            $error = 'Invalid file type. Only JPG, JPEG, PNG allowed';
+/** Delete a stored result file (path relative to the site root, only inside uploads/results/). */
+function deleteResultFile($path) {
+    $path = (string) $path;
+    if (strpos($path, 'uploads/results/') !== 0 || strpos($path, '..') !== false) {
+        return;
+    }
+    foreach ([$path, preg_replace('/\.(jpe?g|png)$/i', '.webp', $path)] as $file) {
+        if (is_file('../' . $file)) {
+            @unlink('../' . $file);
         }
-    } else {
-        $error = 'Please select an image';
+    }
+    foreach (glob('../uploads/results/thumbs/' . pathinfo($path, PATHINFO_FILENAME) . '-w*.webp') ?: [] as $thumb) {
+        @unlink($thumb);
     }
 }
 
-// Delete result
+// Add board result: a poster photo, a PDF, or both
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['add_result'])) {
+    $title = trim((string) ($_POST['title'] ?? ''));
+    $board_type = ($_POST['board_type'] ?? '') === 'Matric' ? 'Matric' : 'Intermediate';
+    $year = intval($_POST['year'] ?? date('Y'));
+    $display_order = intval($_POST['display_order'] ?? 0);
+    $upload_dir = '../uploads/results/';
+    $base_filename = 'result_' . time() . '_' . substr(uniqid(), -6);
+    $has_image = !empty($_FILES['image']['name']) && $_FILES['image']['error'] !== UPLOAD_ERR_NO_FILE;
+    $has_pdf = !empty($_FILES['pdf']['name']) && $_FILES['pdf']['error'] !== UPLOAD_ERR_NO_FILE;
+    $image_path = '';
+    $pdf_path = '';
+    $notes = [];
+
+    if ($title === '') {
+        $error = 'Please give the result a title.';
+    } elseif (!$has_image && !$has_pdf) {
+        $error = 'Please choose a result photo, a PDF, or both.';
+    }
+
+    if ($error === '' && $has_image) {
+        $file_ext = strtolower(pathinfo($_FILES['image']['name'], PATHINFO_EXTENSION));
+        if ($_FILES['image']['error'] !== UPLOAD_ERR_OK || $_FILES['image']['size'] > 20 * 1024 * 1024) {
+            $error = 'The photo did not upload. Please choose one under 20 MB.';
+        } elseif (!in_array($file_ext, ['jpg', 'jpeg', 'png', 'webp'], true) || !@getimagesize($_FILES['image']['tmp_name'])) {
+            $error = 'The photo must be a JPG, PNG or WebP image. (For a PDF, use the PDF field.)';
+        } else {
+            $image_name = compressUploadedPhotoAsJpeg($_FILES['image']['tmp_name'], $upload_dir, $base_filename, 2000, 88);
+            if ($image_name) {
+                $image_path = 'uploads/results/' . $image_name;
+                $notes[] = 'photo compressed' . describeCompressionSavings($_FILES['image']['tmp_name'], $upload_dir . $image_name);
+            } else {
+                $error = 'The photo could not be processed. Please try another file.';
+            }
+        }
+    }
+
+    if ($error === '' && $has_pdf) {
+        if (strtolower(pathinfo($_FILES['pdf']['name'], PATHINFO_EXTENSION)) !== 'pdf') {
+            $error = 'The PDF field only takes .pdf files.';
+        } else {
+            $saved = savePublicDocument($_FILES['pdf'], $upload_dir, $base_filename, 20 * 1024 * 1024);
+            if (!empty($saved['error'])) {
+                $error = $saved['error'];
+            } else {
+                $pdf_path = 'uploads/results/' . $saved['name'];
+                $notes[] = 'PDF saved (' . formatFileSize(filesize($upload_dir . $saved['name'])) . ')';
+            }
+        }
+    }
+
+    if ($error === '') {
+        $stmt = mysqli_prepare($conn, "INSERT INTO board_results (title, board_type, year, image_path, file_path, display_order) VALUES (?, ?, ?, ?, ?, ?)");
+        $pdf_value = $pdf_path !== '' ? $pdf_path : null;
+        mysqli_stmt_bind_param($stmt, 'ssissi', $title, $board_type, $year, $image_path, $pdf_value, $display_order);
+        if (mysqli_stmt_execute($stmt)) {
+            $message = 'Board result added: ' . implode(', ', $notes) . '.';
+        } else {
+            $error = 'Database error!';
+        }
+    }
+    if ($error !== '') {   // nothing half-saved: remove a file already stored for this attempt
+        deleteResultFile($image_path);
+        deleteResultFile($pdf_path);
+    }
+}
+
+// Delete result (its photo and PDF too)
 if (isset($_GET['delete'])) {
     $id = intval($_GET['delete']);
-    $result = mysqli_query($conn, "SELECT image_path FROM board_results WHERE id = $id");
+    $result = mysqli_query($conn, "SELECT * FROM board_results WHERE id = $id");
     if ($row = mysqli_fetch_assoc($result)) {
-        if (file_exists($row['image_path'])) {
-            unlink($row['image_path']);
-        }
+        $files = boardResultFiles($row);
+        deleteResultFile($files['image']);
+        deleteResultFile($files['pdf']);
     }
     mysqli_query($conn, "DELETE FROM board_results WHERE id = $id");
     $message = 'Result deleted!';
@@ -140,11 +186,18 @@ $show_form = $error !== '' || isset($_GET['add']);
                     </div>
                 </div>
 
-                <div style="margin-bottom: 20px;">
-                    <label style="display: block; margin-bottom: 5px; font-weight: bold;">Result Image (JPG, PNG):</label>
-                    <input type="file" name="image" required accept="image/*" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
-                    <?php echo uploadSizeHint('1200 × 1600 px or larger', 'portrait poster; keep the text sharp'); ?>
-                    <small style="color: var(--primary-color); font-size: 12px; display: block; margin-top: 6px;"><i class="fas fa-compress-alt"></i> Image is automatically compressed on upload.</small>
+                <p style="color: var(--text-light); margin: 0 0 14px;">Upload the result <strong>photo</strong> (poster), the result <strong>PDF</strong>, or both. With both, the photo is shown and the PDF opens from it.</p>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-bottom: 20px;">
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;"><i class="fas fa-image" style="color: var(--primary-color);"></i> Result photo (JPG, PNG or WebP)</label>
+                        <input type="file" name="image" accept="image/jpeg,image/png,image/webp" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <?php echo uploadSizeHint('1200 × 1600 px or larger', 'portrait poster; keep the text sharp'); ?>
+                    </div>
+                    <div>
+                        <label style="display: block; margin-bottom: 5px; font-weight: bold;"><i class="fas fa-file-pdf" style="color: #E31E24;"></i> Result PDF</label>
+                        <input type="file" name="pdf" accept="application/pdf,.pdf" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 5px;">
+                        <?php echo uploadSizeHint('A4 pages', 'the full result sheet or gazette', 20, 'PDF'); ?>
+                    </div>
                 </div>
 
                 <button type="submit" name="add_result" class="btn btn-primary">
@@ -158,61 +211,39 @@ $show_form = $error !== '' || isset($_GET['add']);
         <div class="card">
             <h2 style="color: var(--primary-color); margin-bottom: 20px;">All Board Results</h2>
 
-            <!-- Matric Results -->
-            <h3 style="color: var(--primary-color); margin: 20px 0 15px;">Matric Results</h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px; margin-bottom: 30px;">
-                <?php
-                mysqli_data_seek($results, 0);
-                $has_matric = false;
-                while ($result = mysqli_fetch_assoc($results)) {
-                    if ($result['board_type'] == 'Matric') {
-                        $has_matric = true;
-                        $status_color = $result['status'] == 'active' ? '#28a745' : '#dc3545';
-                        echo '<div style="border: 1px solid #ddd; border-radius: 5px; padding: 15px;">';
-                        echo '<img src="' . $result['image_path'] . '" style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px; margin-bottom: 10px;">';
-                        echo '<h4 style="color: var(--primary-color); margin-bottom: 5px;">' . htmlspecialchars($result['title']) . '</h4>';
-                        echo '<p style="color: var(--text-light); margin-bottom: 10px;">Year: ' . $result['year'] . '</p>';
-                        echo '<span style="background: ' . $status_color . '; color: white; padding: 5px 10px; border-radius: 20px; font-size: 11px; margin-right: 5px;">' . ucfirst($result['status']) . '</span>';
-                        echo '<div style="margin-top: 10px;">';
-                        echo '<a href="?toggle=' . $result['id'] . '" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;"><i class="fas fa-toggle-on"></i></a>';
-                        echo '<a href="?delete=' . $result['id'] . '" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; background: #dc3545;" onclick="return confirm(\'Delete?\')"><i class="fas fa-trash"></i></a>';
-                        echo '</div>';
-                        echo '</div>';
-                    }
-                }
-                if (!$has_matric) {
-                    echo '<p style="color: var(--text-light);">No Matric results yet</p>';
-                }
-                ?>
+            <?php
+            $by_board = ['Intermediate' => [], 'Matric' => []];
+            mysqli_data_seek($results, 0);
+            while ($result = mysqli_fetch_assoc($results)) {
+                $by_board[$result['board_type'] === 'Matric' ? 'Matric' : 'Intermediate'][] = $result;
+            }
+            ?>
+            <?php foreach ($by_board as $board => $rows): ?>
+            <h3 style="color: var(--primary-color); margin: 20px 0 15px;"><?php echo $board; ?> Results</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 20px; margin-bottom: 30px;">
+                <?php if (!$rows): ?>
+                    <p style="color: var(--text-light);">No <?php echo $board; ?> results yet</p>
+                <?php endif; ?>
+                <?php foreach ($rows as $result): $files = boardResultFiles($result); ?>
+                <div style="border: 1px solid #ddd; border-radius: 8px; padding: 15px;">
+                    <?php if ($files['image'] !== ''): ?>
+                        <img src="../<?php echo htmlspecialchars($files['image']); ?>" alt="" style="width: 100%; height: 200px; object-fit: cover; border-radius: 6px; margin-bottom: 10px;">
+                    <?php else: ?>
+                        <a href="../<?php echo htmlspecialchars($files['pdf']); ?>" target="_blank" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 200px; border-radius: 6px; margin-bottom: 10px; background: #FDECEC; color: #B9161B; text-decoration: none; font-weight: 700;"><i class="fas fa-file-pdf" style="font-size: 54px;"></i> PDF result</a>
+                    <?php endif; ?>
+                    <h4 style="color: var(--primary-color); margin-bottom: 5px;"><?php echo htmlspecialchars($result['title']); ?></h4>
+                    <p style="color: var(--text-light); margin-bottom: 10px;">Year: <?php echo (int) $result['year']; ?>
+                        <?php if ($files['pdf'] !== ''): ?> &middot; <a href="../<?php echo htmlspecialchars($files['pdf']); ?>" target="_blank" style="color: #B9161B; font-weight: 600;"><i class="fas fa-file-pdf"></i> PDF</a><?php endif; ?>
+                    </p>
+                    <span style="background: <?php echo $result['status'] == 'active' ? '#28a745' : '#dc3545'; ?>; color: white; padding: 5px 10px; border-radius: 20px; font-size: 11px; margin-right: 5px;"><?php echo ucfirst($result['status']); ?></span>
+                    <div style="margin-top: 10px;">
+                        <a href="?toggle=<?php echo (int) $result['id']; ?>" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;" title="Show / hide on the website"><i class="fas fa-toggle-on"></i></a>
+                        <a href="?delete=<?php echo (int) $result['id']; ?>" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; background: #dc3545;" onclick="return confirm('Delete this result and its files?')" title="Delete"><i class="fas fa-trash"></i></a>
+                    </div>
+                </div>
+                <?php endforeach; ?>
             </div>
-
-            <!-- Intermediate Results -->
-            <h3 style="color: var(--primary-color); margin: 20px 0 15px;">Intermediate Results</h3>
-            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 20px;">
-                <?php
-                mysqli_data_seek($results, 0);
-                $has_inter = false;
-                while ($result = mysqli_fetch_assoc($results)) {
-                    if ($result['board_type'] == 'Intermediate') {
-                        $has_inter = true;
-                        $status_color = $result['status'] == 'active' ? '#28a745' : '#dc3545';
-                        echo '<div style="border: 1px solid #ddd; border-radius: 5px; padding: 15px;">';
-                        echo '<img src="' . $result['image_path'] . '" style="width: 100%; height: 200px; object-fit: cover; border-radius: 5px; margin-bottom: 10px;">';
-                        echo '<h4 style="color: var(--primary-color); margin-bottom: 5px;">' . htmlspecialchars($result['title']) . '</h4>';
-                        echo '<p style="color: var(--text-light); margin-bottom: 10px;">Year: ' . $result['year'] . '</p>';
-                        echo '<span style="background: ' . $status_color . '; color: white; padding: 5px 10px; border-radius: 20px; font-size: 11px; margin-right: 5px;">' . ucfirst($result['status']) . '</span>';
-                        echo '<div style="margin-top: 10px;">';
-                        echo '<a href="?toggle=' . $result['id'] . '" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; margin-right: 5px;"><i class="fas fa-toggle-on"></i></a>';
-                        echo '<a href="?delete=' . $result['id'] . '" class="btn btn-primary" style="padding: 5px 10px; font-size: 12px; background: #dc3545;" onclick="return confirm(\'Delete?\')"><i class="fas fa-trash"></i></a>';
-                        echo '</div>';
-                        echo '</div>';
-                    }
-                }
-                if (!$has_inter) {
-                    echo '<p style="color: var(--text-light);">No Intermediate results yet</p>';
-                }
-                ?>
-            </div>
+            <?php endforeach; ?>
         </div>
     </div>
     </div>
