@@ -495,3 +495,28 @@ body {
 .fee-cat-option small { flex-basis: 100%; font-weight: 500; color: #64748B; font-size: 12.5px; }
 .fee-cat-option input:checked + span { border-color: #1456C0; background: #E8EFFB; }
 .fee-cat-option input:focus-visible + span { outline: 3px solid #8DB3F0; outline-offset: 2px; }
+
+/* Student Life: page tabs and the photo picker */
+.sl-tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+.sl-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 1px solid #D9E2F0;
+    border-radius: 999px;
+    background: #fff;
+    color: #0B1F4D;
+    font-weight: 600;
+    text-decoration: none;
+}
+.sl-tabs a span { background: #E8EFFB; color: #1456C0; border-radius: 999px; padding: 1px 8px; font-size: 12px; }
+.sl-tabs a.is-active { background: #0B1F4D; border-color: #0B1F4D; color: #fff; }
+.sl-tabs a.is-active span { background: rgba(255,255,255,.18); color: #fff; }
+.sl-admin-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.sl-admin-photo { border: 2px solid #D9E2F0; border-radius: 10px; padding: 6px; background: #fff; }
+.sl-admin-photo.is-cover { border-color: #1456C0; background: #E8EFFB; }
+.sl-admin-photo img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 6px; display: block; margin-bottom: 6px; }
+.sl-admin-photo label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin: 2px 0; cursor: pointer; }
+.sl-admin-photo label.is-remove { color: #B9161B; }
+.sl-admin-photo label input { width: auto; margin: 0; flex: 0 0 auto; }

@@ -499,8 +499,10 @@ function initGallery() {
         });
     });
 
-    // Lightbox: steps only through the photos the current filter shows
-    if (grid) {
+    // Lightbox for the gallery grid and any [data-lightbox] block (e.g. one trip's photos):
+    // steps through the photos of the block that was clicked (only those the gallery filter shows)
+    const LIGHTBOX_GROUPS = '#galleryGrid, [data-lightbox]';
+    if (document.querySelector(LIGHTBOX_GROUPS)) {
         const box = document.createElement('div');
         box.className = 'lightbox';
         box.setAttribute('role', 'dialog');
@@ -524,7 +526,7 @@ function initGallery() {
         let index = 0;
         let opener = null;
 
-        const visibleLinks = () => Array.from(grid.querySelectorAll('.gallery-item:not([hidden]) .gallery-link'));
+        const visibleLinks = group => Array.from(group.querySelectorAll('.gallery-link')).filter(l => !l.closest('[hidden]'));
 
         // The WebP copy is about a third smaller than the JPEG, so use it when there is one
         const fullSrc = link => link.dataset.webp || link.getAttribute('href');
@@ -540,7 +542,7 @@ function initGallery() {
                 box.classList.add('is-loading');
                 img.src = src;
             }
-            img.alt = link.querySelector('img').alt;
+            img.alt = link.querySelector('img')?.alt || link.dataset.caption || '';
             caption.textContent = link.dataset.caption || '';
             count.textContent = (index + 1) + ' / ' + items.length;
             // Warm the cache for the neighbours so next/previous feel instant
@@ -548,7 +550,7 @@ function initGallery() {
         }
 
         function open(link) {
-            items = visibleLinks();
+            items = visibleLinks(link.closest(LIGHTBOX_GROUPS));
             opener = link;
             box.hidden = false;
             document.body.classList.add('lightbox-open');
@@ -564,9 +566,9 @@ function initGallery() {
             if (opener) { opener.focus(); }
         }
 
-        grid.addEventListener('click', e => {
+        document.addEventListener('click', e => {
             const link = e.target.closest('.gallery-link');
-            if (!link) return;
+            if (!link || !link.closest(LIGHTBOX_GROUPS)) return;
             e.preventDefault();
             open(link);
         });

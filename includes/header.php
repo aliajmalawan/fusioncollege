@@ -145,6 +145,9 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
         $nav_group('Student Life', [
             pageHasContent('gallery') ? ['Photo Gallery', 'gallery', 'gallery.php'] : null,
             pageHasContent('campuses') ? ['Our Campuses', 'campuses', 'campuses.php'] : null,
+            ['Trips', 'trips', 'trips.php'],
+            ['Functions', 'functions', 'functions.php'],
+            ['Daily Events', 'daily-events', 'daily-events.php'],
         ], ['gallery.php' => 'Student Life']),
         $nav_group('Alumni', [
             ['Our Alumni', 'alumni', 'alumni.php'],

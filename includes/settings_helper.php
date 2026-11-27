@@ -346,6 +346,12 @@ function pageHasContent($page) {
         'downloads' => ['downloads'],
         'fee-scholarships' => ['fee_items'],
     ];
+    if (isset(studentLifeTypes()[$page])) {
+        if (!isset($cache[$page])) {
+            $cache[$page] = !empty(studentLifePosts($page, 1));
+        }
+        return $cache[$page];
+    }
     if (!isset($tables[$page])) {
         return true;
     }
@@ -360,6 +366,88 @@ function pageHasContent($page) {
         }
     }
     return $cache[$page];
+}
+
+/**
+ * Student Life pages (menu: Student Life). key = page file / address and the post category;
+ * value = [menu and page title, icon]. Posts are added in AdminCP > Student Life.
+ */
+function studentLifeTypes() {
+    return [
+        'trips' => ['Trips', 'fa-bus'],
+        'functions' => ['Functions', 'fa-champagne-glasses'],
+        'daily-events' => ['Daily Events', 'fa-calendar-day'],
+    ];
+}
+
+/** Create the Student Life tables the first time they are needed (local and live alike). */
+function ensureStudentLifeTables() {
+    global $conn;
+    static $done = false;
+    if ($done) {
+        return;
+    }
+    $done = true;
+    try {
+        mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `student_life_posts` (
+            `id` INT(11) NOT NULL AUTO_INCREMENT,
+            `category` VARCHAR(20) NOT NULL DEFAULT 'trips',
+            `title` VARCHAR(200) NOT NULL,
+            `event_date` DATE NULL,
+            `location` VARCHAR(150) NULL,
+            `description` TEXT NULL,
+            `cover_photo_id` INT(11) NULL,
+            `status` ENUM('active','inactive') NOT NULL DEFAULT 'active',
+            `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            KEY `category_status` (`category`, `status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        mysqli_query($conn, "CREATE TABLE IF NOT EXISTS `student_life_photos` (
+            `id` INT(11) NOT NULL AUTO_INCREMENT,
+            `post_id` INT(11) NOT NULL,
+            `image_path` VARCHAR(255) NOT NULL,
+            `display_order` INT(11) NOT NULL DEFAULT 0,
+            `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            KEY `post_id` (`post_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (mysqli_sql_exception $e) {
+        error_log('Student Life tables: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Posts of one Student Life page, newest first, each with 'photos' (cover first).
+ * $limit 0 = all; $all = include hidden (inactive) posts, for the admin panel.
+ */
+function studentLifePosts($category, $limit = 0, $all = false) {
+    global $conn;
+    ensureStudentLifeTables();
+    $posts = [];
+    try {
+        $sql = "SELECT * FROM student_life_posts WHERE category = '" . mysqli_real_escape_string($conn, $category) . "'"
+            . ($all ? '' : " AND status = 'active'")
+            . " ORDER BY COALESCE(event_date, DATE(created_at)) DESC, id DESC" . ($limit > 0 ? ' LIMIT ' . (int) $limit : '');
+        $result = mysqli_query($conn, $sql);
+        while ($result && ($row = mysqli_fetch_assoc($result))) {
+            $row['photos'] = [];
+            $posts[(int) $row['id']] = $row;
+        }
+        if ($posts) {
+            $photos = mysqli_query($conn, "SELECT * FROM student_life_photos WHERE post_id IN (" . implode(',', array_keys($posts)) . ") ORDER BY display_order ASC, id ASC");
+            while ($photos && ($photo = mysqli_fetch_assoc($photos))) {
+                $posts[(int) $photo['post_id']]['photos'][] = $photo;
+            }
+            foreach ($posts as &$post) {   // the chosen cover photo first
+                usort($post['photos'], fn($a, $b) => ((int) $b['id'] === (int) $post['cover_photo_id']) <=> ((int) $a['id'] === (int) $post['cover_photo_id']));
+            }
+            unset($post);
+        }
+    } catch (mysqli_sql_exception $e) {
+        error_log('Student Life posts: ' . $e->getMessage());
+    }
+    return array_values($posts);
 }
 
 /**
