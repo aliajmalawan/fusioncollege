@@ -136,7 +136,6 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
         $nav_group('Academics', [
             ['Programs & Courses', 'courses', 'courses.php'],
             pageHasContent('examination') ? ['Examination', 'examination', 'examination.php'] : null,
-            pageHasContent('downloads') ? ['Downloads', 'downloads', 'downloads.php'] : null,
         ], ['courses.php' => 'Programs']),
         ['Admissions', 'admission', 'admission.php'],
         pageHasContent('faculty') ? ['Faculty', 'faculty', 'faculty.php'] : null,
@@ -145,6 +144,7 @@ $current_url = $official_url !== '' ? $official_url . '/' . ($page_slug === 'ind
             pageHasContent('campuses') ? ['Our Campuses', 'campuses', 'campuses.php'] : null,
         ], ['gallery.php' => 'Student Life']),
         ['Alumni', 'alumni', 'alumni.php'],
+        pageHasContent('downloads') ? ['Downloads', 'downloads', 'downloads.php'] : null,
         pageHasContent('events') ? ['News & Events', 'events', 'events.php'] : null,
         ['Contact Us', 'contact', 'contact.php'],
     ]));

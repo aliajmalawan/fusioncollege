@@ -531,6 +531,12 @@ iframe:focus-visible,
     .site-header.is-scrolled .nav-dropdown-trigger { padding-block: 14px; }
 }
 
+/* small laptops / landscape tablets: keep every menu item on one line */
+@media (min-width: 901px) and (max-width: 1180px) {
+    .site-nav > a,
+    .nav-dropdown-trigger { padding-inline: 11px; font-size: 12px; letter-spacing: .03em; }
+}
+
 /* drawer title and close button: mobile drawer only */
 .nav-drawer-head {
     display: none;
