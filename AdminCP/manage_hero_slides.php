@@ -107,6 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 // Fetch slide for editing
 $edit_slide = null;
+$form_failed = $message !== '' && (strpos($message, 'Error') !== false || strpos($message, 'Invalid') !== false || strpos($message, 'Please select') !== false);
 if (isset($_GET['edit'])) {
     $edit_id = intval($_GET['edit']);
     $result = mysqli_query($conn, "SELECT * FROM hero_carousel WHERE id = $edit_id");
@@ -115,6 +116,7 @@ if (isset($_GET['edit'])) {
 
 // Fetch all slides
 $slides = mysqli_query($conn, "SELECT * FROM hero_carousel ORDER BY display_order ASC, id ASC");
+$show_form = $edit_slide || $form_failed || isset($_GET['add']);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -140,6 +142,9 @@ $slides = mysqli_query($conn, "SELECT * FROM hero_carousel ORDER BY display_orde
                 <button type="button" class="sidebar-toggle" id="sidebarToggle" aria-label="Open menu" aria-expanded="false" aria-controls="adminSidebar"><i class="fas fa-bars"></i></button>
                 <h1 style="color: var(--primary-color); margin:0;"><i class="fas fa-images"></i> Home Slider</h1>
             </div>
+            <?php if (!$edit_slide): ?>
+            <a href="?add=1#slideFormCard" class="btn btn-primary" id="addSlideBtn" aria-controls="slideFormCard" aria-expanded="<?php echo $show_form ? 'true' : 'false'; ?>"<?php echo $show_form ? ' hidden' : ''; ?>><i class="fas fa-plus"></i> Add Slide</a>
+            <?php endif; ?>
         </div>
 
         <?php if ($message): ?>
@@ -150,8 +155,8 @@ $slides = mysqli_query($conn, "SELECT * FROM hero_carousel ORDER BY display_orde
 
         <p style="color: var(--text-light); margin-bottom: 20px;">These photos change automatically at the very top of the homepage. Each slide can have its own headline and text; the buttons are edited in Page Content. Best photo size: 1920 x 800 px, with the left side kept calm and dark so the text stays readable.</p>
 
-        <!-- Add/Edit Form -->
-        <div class="card" style="margin-bottom: 30px;">
+        <!-- Add/Edit Form: hidden until "Add Slide" or Edit is pressed -->
+        <div class="card" style="margin-bottom: 30px;" id="slideFormCard"<?php echo $show_form ? '' : ' hidden'; ?>>
             <h2 style="color: var(--primary-color); margin-bottom: 20px;"><?php echo $edit_slide ? 'Edit Slide' : 'Add New Slide'; ?></h2>
             <form method="POST" enctype="multipart/form-data">
                 <?php if ($edit_slide): ?>
@@ -206,9 +211,7 @@ $slides = mysqli_query($conn, "SELECT * FROM hero_carousel ORDER BY display_orde
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i> <?php echo $edit_slide ? 'Update Slide' : 'Add Slide'; ?>
                 </button>
-                <?php if ($edit_slide): ?>
-                    <a href="manage_hero_slides.php" class="btn btn-primary" style="background: var(--text-light); margin-left: 10px;">Cancel</a>
-                <?php endif; ?>
+                <a href="manage_hero_slides.php" class="btn btn-primary" id="cancelSlideBtn" style="background: var(--text-light); margin-left: 10px;">Cancel</a>
             </form>
         </div>
 
@@ -251,5 +254,32 @@ $slides = mysqli_query($conn, "SELECT * FROM hero_carousel ORDER BY display_orde
     </div>
 </div>
 <script src="assets/admin.js?v=<?php echo assetVersion('AdminCP/assets/admin.js'); ?>"></script>
+<script>
+// "Add Slide" opens the form in place (the link also works without JavaScript: ?add=1)
+(function () {
+    const btn = document.getElementById('addSlideBtn');
+    const card = document.getElementById('slideFormCard');
+    const cancel = document.getElementById('cancelSlideBtn');
+    if (!btn || !card) return;
+    btn.addEventListener('click', e => {
+        e.preventDefault();
+        card.hidden = false;
+        btn.hidden = true;
+        btn.setAttribute('aria-expanded', 'true');
+        const first = card.querySelector('input:not([type=hidden]), textarea, select');
+        if (first) first.focus();   // the form opens right under the button; focus brings it into view if needed
+    });
+    if (cancel && !document.querySelector('input[name="slide_id"]')) {
+        cancel.addEventListener('click', e => {
+            e.preventDefault();
+            card.querySelector('form').reset();
+            card.hidden = true;
+            btn.hidden = false;
+            btn.setAttribute('aria-expanded', 'false');
+            btn.focus();
+        });
+    }
+})();
+</script>
 </body>
 </html>

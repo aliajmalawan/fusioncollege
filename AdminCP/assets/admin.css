@@ -520,3 +520,6 @@ body {
 .sl-admin-photo label { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; margin: 2px 0; cursor: pointer; }
 .sl-admin-photo label.is-remove { color: #B9161B; }
 .sl-admin-photo label input { width: auto; margin: 0; flex: 0 0 auto; }
+
+/* anything marked hidden stays hidden, even buttons and cards that set their own display */
+[hidden] { display: none !important; }
